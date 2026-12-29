@@ -50,7 +50,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
     init(_ activity: LiveActivity) {
         self = switch activity {
         case .music: .music
-        case .stopwatch, .timer: .stopwatch
+        case .stopwatch, .timer, .clockAndMusic: .stopwatch
         case .assistant: .assistant
         case .calendar: .calendar
         }
@@ -243,7 +243,10 @@ final class IslandViewModel: ObservableObject {
     private func setExpanded(_ expanded: Bool) {
         guard expanded != isExpanded else { return }
         // Open on the tab for whatever is showing beside the notch.
-        if expanded, let activity = appModel.liveActivity {
+        if expanded, var activity = appModel.liveActivity {
+            if activity == .clockAndMusic {
+                activity = appModel.latestStarted == .music ? .music : appModel.runningClock
+            }
             selectedTab = IslandTab(activity)
             if activity == .timer { showsTimer = true }
             if activity == .stopwatch { showsTimer = false }

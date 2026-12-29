@@ -35,9 +35,6 @@ struct SettingsView: View {
                             .frame(width: 56, alignment: .trailing)
                     }
                 }
-                Picker("When both are active, show", selection: $appModel.priority) {
-                    ForEach(LiveActivity.prioritizable) { Text($0.title).tag($0) }
-                }
                 IconColorRow(iconColor: $appModel.iconColor)
                 Toggle("Show the cat", isOn: $appModel.showsPet)
                 ClipboardRow(clipboard: appModel.clipboard)

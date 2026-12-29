@@ -2,23 +2,10 @@ import Combine
 import Foundation
 
 /// Something worth showing beside the notch while the island is collapsed.
-enum LiveActivity: String, CaseIterable, Identifiable {
+enum LiveActivity: Hashable {
     case stopwatch, timer, music, assistant, calendar
-
-    /// The ones you can put first in Settings. The assistant and Calendar decide by urgency instead.
-    static let prioritizable: [LiveActivity] = [.stopwatch, .music]
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .stopwatch: "Stopwatch or timer"
-        case .timer: "Timer"
-        case .music: "Music"
-        case .assistant: "AI assistant"
-        case .calendar: "Calendar"
-        }
-    }
+    /// The stopwatch or timer on one side of the notch, and music on the other.
+    case clockAndMusic
 }
 
 /// App-wide state shared by every island window (one per display).
@@ -37,11 +24,6 @@ final class AppModel: ObservableObject {
     /// Opens the Settings window. Set by AppDelegate.
     var openSettings: () -> Void = {}
 
-    /// Which activity wins when both are going.
-    @Published var priority: LiveActivity {
-        didSet { UserDefaults.standard.set(priority.rawValue, forKey: SettingsKey.activityPriority) }
-    }
-
     /// Whether the cat lives in the island.
     @Published var showsPet: Bool {
         didSet { UserDefaults.standard.set(showsPet, forKey: SettingsKey.showsPet) }
@@ -52,12 +34,14 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(iconColor.hex, forKey: SettingsKey.iconColor) }
     }
 
+    /// Which of the clock (stopwatch or timer) and music started last. When both are
+    /// going, the cat follows this one.
+    private(set) var latestStarted = LiveActivity.stopwatch
+
     private var observers: Set<AnyCancellable> = []
 
     init(nowPlayingProvider: NowPlayingProvider? = nil) {
         nowPlaying = NowPlayingModel(provider: nowPlayingProvider ?? MediaRemoteProvider())
-        priority = UserDefaults.standard.string(forKey: SettingsKey.activityPriority)
-            .flatMap(LiveActivity.init) ?? .stopwatch
         showsPet = UserDefaults.standard.object(forKey: SettingsKey.showsPet) as? Bool ?? true
         iconColor = UserDefaults.standard.string(forKey: SettingsKey.iconColor)
             .flatMap(IconColor.init(hex:)) ?? .white
@@ -67,21 +51,34 @@ final class AppModel: ObservableObject {
             .merge(with: countdown.objectWillChange, nowPlaying.objectWillChange, assistant.objectWillChange, calendar.objectWillChange)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &observers)
+
+        follow(stopwatch.$runningSince.map { $0 != nil }, as: .stopwatch)
+        follow(countdown.$state.map { if case .running = $0 { true } else { false } }, as: .timer)
+        follow(nowPlaying.$isActive, as: .music)
     }
 
-    /// What to show beside the notch. A paused stopwatch stays visible (dimmed) but
+    /// Remembers when something goes from stopped to running.
+    private func follow(_ isRunning: some Publisher<Bool, Never>, as activity: LiveActivity) {
+        isRunning.removeDuplicates().filter { $0 }
+            .sink { [weak self] _ in self?.latestStarted = activity }
+            .store(in: &observers)
+    }
+
+    /// The clock to show. A running timer beats the stopwatch.
+    var runningClock: LiveActivity { countdown.isRunning ? .timer : .stopwatch }
+
+    /// What to show beside the notch. A running clock and music share it. A paused stopwatch stays visible (dimmed) but
     /// gives way to music, so it can't hide the song you're listening to. The assistant takes over
     /// when it finishes or needs you; while it works, its bar sits below the others.
     /// An event about to start comes next.
-    /// A timer that has run out beats everything, and a running one beats the stopwatch.
+    /// A timer that has run out beats everything.
     var liveActivity: LiveActivity? {
         if countdown.state == .finished { return .timer }
         if assistant.urgent != nil { return .assistant }
         if calendar.startingSoon != nil { return .calendar }
-        let clock: LiveActivity = countdown.isRunning ? .timer : .stopwatch
         return switch (stopwatch.isRunning || countdown.isRunning, nowPlaying.isActive) {
-        case (true, true): priority == .stopwatch ? clock : .music
-        case (true, false): clock
+        case (true, true): .clockAndMusic
+        case (true, false): runningClock
         case (false, true): .music
         case (false, false):
             if assistant.featured != nil {

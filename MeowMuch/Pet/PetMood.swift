@@ -57,8 +57,11 @@ enum PetMood: Equatable, CaseIterable {
 
 extension AppModel {
     /// The cat reacts to whatever is showing beside the notch.
-    var petMood: PetMood {
-        switch liveActivity {
+    var petMood: PetMood { liveActivity.map(petMood) ?? .sleeping }
+
+    private func petMood(for activity: LiveActivity) -> PetMood {
+        switch activity {
+        case .clockAndMusic: petMood(for: latestStarted == .music ? .music : runningClock)
         case .assistant:
             switch assistant.featured?.state {
             case .needsInput: .waving
@@ -71,7 +74,6 @@ extension AppModel {
         case .timer:
             if countdown.state == .finished { .celebrating } else { countdown.isRunning ? .running : .sitting }
         case .stopwatch: stopwatch.isRunning ? .running : .sitting
-        case nil: .sleeping
         }
     }
 }

@@ -18,6 +18,8 @@ struct CompactView: View {
             CountdownWings(notchSize: notchSize, countdown: appModel.countdown, pet: pet)
         case .music:
             MusicWings(notchSize: notchSize, nowPlaying: appModel.nowPlaying, pet: pet)
+        case .clockAndMusic:
+            ClockAndMusicWings(notchSize: notchSize, appModel: appModel, pet: pet)
         case .calendar:
             if let event = appModel.calendar.startingSoon {
                 CalendarWings(notchSize: notchSize, event: event, pet: pet)
@@ -99,6 +101,47 @@ private struct CountdownWings: View {
         .foregroundStyle(.orange)
         .opacity(isPaused ? 0.5 : 1)
         .animation(.easeOut(duration: 0.2), value: isPaused)
+    }
+}
+
+/// The running stopwatch or timer on the left and music on the right. The cat sits with
+/// whichever started last.
+private struct ClockAndMusicWings: View {
+    let notchSize: CGSize
+    @ObservedObject var appModel: AppModel
+    let pet: PetMood?
+
+    var body: some View {
+        let nowPlaying = appModel.nowPlaying
+        let isMusicLatest = appModel.latestStarted == .music
+        Wings(notchSize: notchSize, wingWidth: IslandMetrics.sharedWingWidth) {
+            HStack(spacing: 5) {
+                Image(systemName: appModel.runningClock == .timer ? "timer" : "stopwatch.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                Group {
+                    if appModel.runningClock == .timer {
+                        CountdownText(countdown: appModel.countdown)
+                    } else {
+                        StopwatchTimeText(stopwatch: appModel.stopwatch, refreshInterval: 1 / 30)
+                    }
+                }
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .minimumScaleFactor(0.8)
+                if let pet, !isMusicLatest { PetView(mood: pet) }
+            }
+            .foregroundStyle(.orange)
+        } right: {
+            HStack(spacing: 7) {
+                if let pet, isMusicLatest { PetView(mood: pet) }
+                AudioBars(
+                    isPlaying: nowPlaying.info?.isPlaying ?? false,
+                    color: nowPlaying.artwork?.tint ?? .white)
+                ArtworkView(artwork: nowPlaying.artwork, cornerRadius: 5)
+                    .font(.system(size: 11))
+                    .frame(width: 22, height: 22)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: isMusicLatest)
     }
 }
 

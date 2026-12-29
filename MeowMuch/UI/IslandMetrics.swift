@@ -10,9 +10,13 @@ enum IslandMetrics {
     /// The assistant's and Calendar's wings are wider, to fit a name.
     static let namedWingWidth: CGFloat = 150
 
+    /// With a clock and music, the cat moves between the sides, so each needs room for it.
+    static let sharedWingWidth: CGFloat = 122
+
     static func wingWidth(for activity: LiveActivity) -> CGFloat {
         switch activity {
         case .assistant, .calendar: namedWingWidth
+        case .clockAndMusic: sharedWingWidth
         case .music, .stopwatch, .timer: wingWidth
         }
     }
