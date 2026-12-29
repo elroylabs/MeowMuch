@@ -97,14 +97,18 @@ final class ClipboardHistory: ObservableObject {
         else { return }
 
         if let text = pasteboard.string(forType: .string) {
-            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            guard isUnchanged, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
             add(ClipboardItem(content: .text(text)))
         } else if let type = pasteboard.availableType(from: [.png, .tiff]),
-                  let data = pasteboard.data(forType: type), data.count <= Self.largestImage {
+                  let data = pasteboard.data(forType: type), data.count <= Self.largestImage, isUnchanged {
             let artwork = Artwork(data: data)
             add(ClipboardItem(content: .image(data, type), thumbnail: artwork?.image))
         }
     }
+
+    /// False if something new was copied while we were reading. It could be a password, and
+    /// we only checked the earlier copy's type. The next look handles the new one.
+    private var isUnchanged: Bool { pasteboard.changeCount == lastChange }
 
     private var canRead: Bool {
         guard #available(macOS 15.4, *) else { return true }

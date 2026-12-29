@@ -52,7 +52,7 @@ struct MediaRemotePayload {
             artworkData: (fields["artworkData"] as? String).flatMap { Data(base64Encoded: $0) },
             isPlaying: isPlaying,
             // While paused the reported rate is 0. Keep 1, ready for resuming.
-            rate: rate > 0 ? rate : 1,
+            rate: rate > 0 ? min(rate, 16) : 1,
             position: seconds("elapsedTimeMicros") ?? 0,
             positionDate: timestamp.map { Date(timeIntervalSince1970: $0) } ?? now,
             canSkipNext: isEnabled(.nextTrack),
@@ -71,8 +71,12 @@ struct MediaRemotePayload {
         return info
     }
 
+    /// Web pages choose some of these numbers, so ignore impossible ones: turning a huge
+    /// number into an Int would crash. The limit still leaves room for today's date.
     private func seconds(_ key: String, scale: Double = 1_000_000) -> Double? {
-        (fields[key] as? NSNumber).map { $0.doubleValue / scale }
+        guard let value = (fields[key] as? NSNumber)?.doubleValue else { return nil }
+        let seconds = value / scale
+        return seconds.isFinite && abs(seconds) < 100_000_000_000 ? seconds : nil
     }
 
     /// Players that don't list their commands get the benefit of the doubt.
