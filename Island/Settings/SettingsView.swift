@@ -27,6 +27,7 @@ struct SettingsView: View {
                 Picker("When both are active, show", selection: $appModel.priority) {
                     ForEach(LiveActivity.prioritizable) { Text($0.title).tag($0) }
                 }
+                Toggle("Show the cat", isOn: $appModel.showsPet)
             }
             Section("Claude Code") {
                 ClaudeProgressRow()

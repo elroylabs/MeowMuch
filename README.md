@@ -5,6 +5,7 @@ A Dynamic Island for the MacBook notch. Hover over the notch to open it.
 - **Music:** album art, controls and seeking for whatever is playing, including YouTube Music in a browser
 - **Stopwatch:** laps, and it keeps its time if the app restarts
 - **Claude Code:** a progress bar while a task runs, and a notice when it finishes or needs you
+- **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when Claude finishes. Click it in the open island to pet it, or turn it off in Settings
 
 Needs macOS 14 or later, an Apple Silicon Mac, and Xcode to build. On screens without a notch it draws a small pill instead.
 

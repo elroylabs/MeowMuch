@@ -34,12 +34,18 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(priority.rawValue, forKey: SettingsKey.activityPriority) }
     }
 
+    /// Whether the cat lives in the island.
+    @Published var showsPet: Bool {
+        didSet { UserDefaults.standard.set(showsPet, forKey: SettingsKey.showsPet) }
+    }
+
     private var observers: Set<AnyCancellable> = []
 
     init(nowPlayingProvider: NowPlayingProvider? = nil) {
         nowPlaying = NowPlayingModel(provider: nowPlayingProvider ?? MediaRemoteProvider())
         priority = UserDefaults.standard.string(forKey: SettingsKey.activityPriority)
             .flatMap(LiveActivity.init) ?? .stopwatch
+        showsPet = UserDefaults.standard.object(forKey: SettingsKey.showsPet) as? Bool ?? true
 
         // Pass changes along, so the islands redraw and resize.
         stopwatch.objectWillChange

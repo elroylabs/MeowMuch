@@ -10,9 +10,13 @@ enum SettingsKey {
     /// Which `LiveActivity` wins when both are going.
     static let activityPriority = "activityPriority"
 
+    /// Whether the cat lives in the island.
+    static let showsPet = "showsPet"
+
     static let defaults: [String: Any] = [
         hoverDelay: 0.15,
         showOnAllDisplays: false,
         activityPriority: "stopwatch",
+        showsPet: true,
     ]
 }

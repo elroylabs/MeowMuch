@@ -80,7 +80,9 @@ final class IslandViewModel: ObservableObject {
         let notch = geometry.notchSize
         switch presentation {
         case .idle:
-            return notch
+            // Room for the napping cat.
+            let wings = appModel.showsPet ? 2 * IslandMetrics.petWingWidth : 0
+            return CGSize(width: notch.width + wings, height: notch.height)
         case .compact(let activity):
             let bar = appModel.claude.featured == nil ? 0 : IslandMetrics.claudeBarHeight
             return CGSize(

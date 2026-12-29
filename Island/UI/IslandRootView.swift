@@ -4,6 +4,15 @@ import SwiftUI
 /// and swaps its content by presentation state.
 struct IslandRootView: View {
     @ObservedObject var model: IslandViewModel
+    @State private var confettiStart: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The Claude task that finished moments ago, if the cat should throw confetti for it.
+    private var finishedTaskID: String? {
+        guard model.appModel.showsPet, let session = model.appModel.claude.urgent,
+              session.state == .finished else { return nil }
+        return session.id
+    }
 
     var body: some View {
         let size = model.islandSize
@@ -26,6 +35,20 @@ struct IslandRootView: View {
         .animation(IslandMetrics.spring, value: size)
         // Pin the island to the top center of the (larger) panel.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background {
+            // Behind the island, so the pieces fall out from under it.
+            if let confettiStart {
+                ConfettiView(start: confettiStart, islandSize: size).id(confettiStart)
+            }
+        }
+        .task(id: finishedTaskID) {
+            confettiStart = nil
+            guard finishedTaskID != nil, !reduceMotion, !model.isExpanded else { return }
+            confettiStart = Date()
+            try? await Task.sleep(for: .seconds(ConfettiView.duration))
+            guard !Task.isCancelled else { return }
+            confettiStart = nil
+        }
         .preferredColorScheme(.dark)
     }
 
@@ -33,7 +56,12 @@ struct IslandRootView: View {
     private var content: some View {
         switch model.presentation {
         case .idle:
-            Color.clear
+            if model.appModel.showsPet {
+                SleepingPetWings(notchSize: model.geometry.notchSize)
+                    .transition(.islandContent)
+            } else {
+                Color.clear
+            }
         case .compact(let activity):
             VStack(spacing: 0) {
                 CompactView(

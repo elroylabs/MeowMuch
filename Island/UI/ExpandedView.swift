@@ -23,6 +23,7 @@ struct ExpandedView: View {
                     }
                 }
                 Spacer(minLength: notch.width + 20)
+                if model.appModel.showsPet { PetButton(appModel: model.appModel) }
                 HeaderButton(symbol: "gearshape.fill", label: "Settings", action: model.openSettings)
             }
             .padding(.horizontal, 22)

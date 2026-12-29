@@ -14,6 +14,9 @@ enum IslandMetrics {
         activity == .claude ? claudeWingWidth : wingWidth
     }
 
+    /// Small wings for the cat's nap, when nothing else is going on.
+    static let petWingWidth: CGFloat = 38
+
     /// Radius of the compact island's top flares, which take up the wings' outer edge.
     static let compactTopRadius: CGFloat = 6
     /// Extra height below the notch for Claude's progress bar.

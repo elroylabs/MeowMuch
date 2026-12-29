@@ -4,17 +4,21 @@ import SwiftUI
 struct CompactView: View {
     let activity: LiveActivity
     let notchSize: CGSize
-    let appModel: AppModel
+    /// Observed, so the wings update when a Claude task changes state.
+    @ObservedObject var appModel: AppModel
+
+    /// Nil when the cat is turned off.
+    private var pet: PetMood? { appModel.showsPet ? appModel.petMood : nil }
 
     var body: some View {
         switch activity {
         case .stopwatch:
-            StopwatchWings(notchSize: notchSize, stopwatch: appModel.stopwatch)
+            StopwatchWings(notchSize: notchSize, stopwatch: appModel.stopwatch, pet: pet)
         case .music:
-            MusicWings(notchSize: notchSize, nowPlaying: appModel.nowPlaying)
+            MusicWings(notchSize: notchSize, nowPlaying: appModel.nowPlaying, pet: pet)
         case .claude:
             if let session = appModel.claude.featured {
-                ClaudeWings(notchSize: notchSize, session: session)
+                ClaudeWings(notchSize: notchSize, session: session, pet: pet)
             }
         }
     }
@@ -44,11 +48,15 @@ private struct Wings<Left: View, Right: View>: View {
 private struct StopwatchWings: View {
     let notchSize: CGSize
     @ObservedObject var stopwatch: Stopwatch
+    let pet: PetMood?
 
     var body: some View {
         Wings(notchSize: notchSize) {
-            Image(systemName: stopwatch.isRunning ? "stopwatch.fill" : "pause.fill")
-                .font(.system(size: 13, weight: .semibold))
+            HStack(spacing: 5) {
+                Image(systemName: stopwatch.isRunning ? "stopwatch.fill" : "pause.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                if let pet { PetView(mood: pet) }
+            }
         } right: {
             StopwatchTimeText(stopwatch: stopwatch, refreshInterval: 1 / 30)
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -62,6 +70,7 @@ private struct StopwatchWings: View {
 private struct ClaudeWings: View {
     let notchSize: CGSize
     let session: ClaudeSession
+    let pet: PetMood?
 
     var body: some View {
         Wings(notchSize: notchSize, wingWidth: IslandMetrics.claudeWingWidth) {
@@ -78,13 +87,18 @@ private struct ClaudeWings: View {
             .padding(.trailing, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
         } right: {
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Text(session.shortStatus)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+            HStack(spacing: 0) {
+                if let pet { PetView(mood: pet, roam: pet == .pacing ? 40 : 0) }
+                Spacer(minLength: 6)
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    Text(session.shortStatus)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
+            .padding(.leading, 6)
             .padding(.trailing, 14)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -96,6 +110,7 @@ private struct ClaudeWings: View {
 private struct MusicWings: View {
     let notchSize: CGSize
     @ObservedObject var nowPlaying: NowPlayingModel
+    let pet: PetMood?
 
     var body: some View {
         Wings(notchSize: notchSize) {
@@ -103,9 +118,12 @@ private struct MusicWings: View {
                 .font(.system(size: 11))
                 .frame(width: 22, height: 22)
         } right: {
-            AudioBars(
-                isPlaying: nowPlaying.info?.isPlaying ?? false,
-                color: nowPlaying.artwork?.tint ?? .white)
+            HStack(spacing: 6) {
+                if let pet { PetView(mood: pet) }
+                AudioBars(
+                    isPlaying: nowPlaying.info?.isPlaying ?? false,
+                    color: nowPlaying.artwork?.tint ?? .white)
+            }
         }
     }
 }
