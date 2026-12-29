@@ -9,6 +9,17 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.showOnAllDisplays) private var showOnAllDisplays = false
 
     var body: some View {
+        // Two tabs, so the window fits on a laptop screen.
+        TabView {
+            general.tabItem { Text("General") }
+            shortcuts.tabItem { Text("Shortcuts") }
+        }
+        .padding(.top, 10)
+        .frame(width: 440)
+        .fixedSize()
+    }
+
+    private var general: some View {
         Form {
             Section("General") {
                 LaunchAtLoginRow()
@@ -27,11 +38,19 @@ struct SettingsView: View {
                 Picker("When both are active, show", selection: $appModel.priority) {
                     ForEach(LiveActivity.prioritizable) { Text($0.title).tag($0) }
                 }
+                IconColorRow(iconColor: $appModel.iconColor)
                 Toggle("Show the cat", isOn: $appModel.showsPet)
+                ClipboardRow(clipboard: appModel.clipboard)
             }
             Section("Claude Code") {
                 ClaudeProgressRow()
             }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var shortcuts: some View {
+        Form {
             Section("Stopwatch shortcuts") {
                 recorders(HotkeyAction.stopwatchActions)
             }
@@ -46,12 +65,37 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440)
-        .fixedSize()
     }
 
     private func recorders(_ actions: [HotkeyAction]) -> some View {
         ForEach(actions) { ShortcutRecorder(action: $0, hotkeys: hotkeys) }
+    }
+}
+
+private struct IconColorRow: View {
+    @Binding var iconColor: IconColor
+
+    var body: some View {
+        LabeledContent("Icon color") {
+            HStack {
+                if iconColor != .white {
+                    Button("Reset") { iconColor = .white }
+                }
+                ColorPicker(
+                    "Icon color",
+                    selection: Binding(get: { iconColor.picked }, set: { iconColor = IconColor($0) }),
+                    supportsOpacity: false)
+                    .labelsHidden()
+            }
+        }
+    }
+}
+
+private struct ClipboardRow: View {
+    @ObservedObject var clipboard: ClipboardHistory
+
+    var body: some View {
+        Toggle("Remember what I copy", isOn: $clipboard.isOn)
     }
 }
 

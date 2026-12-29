@@ -67,6 +67,9 @@ extension AppModel {
             case .working, nil: .pacing
             }
         case .music: nowPlaying.info?.isPlaying == true ? .dancing : .sitting
+        case .calendar: .waving
+        case .timer:
+            if countdown.state == .finished { .celebrating } else { countdown.isRunning ? .running : .sitting }
         case .stopwatch: stopwatch.isRunning ? .running : .sitting
         case nil: .sleeping
         }

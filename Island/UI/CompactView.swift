@@ -14,8 +14,14 @@ struct CompactView: View {
         switch activity {
         case .stopwatch:
             StopwatchWings(notchSize: notchSize, stopwatch: appModel.stopwatch, pet: pet)
+        case .timer:
+            CountdownWings(notchSize: notchSize, countdown: appModel.countdown, pet: pet)
         case .music:
             MusicWings(notchSize: notchSize, nowPlaying: appModel.nowPlaying, pet: pet)
+        case .calendar:
+            if let event = appModel.calendar.startingSoon {
+                CalendarWings(notchSize: notchSize, event: event, pet: pet)
+            }
         case .claude:
             if let session = appModel.claude.featured {
                 ClaudeWings(notchSize: notchSize, session: session, pet: pet)
@@ -67,13 +73,42 @@ private struct StopwatchWings: View {
     }
 }
 
+private struct CountdownWings: View {
+    let notchSize: CGSize
+    @ObservedObject var countdown: Countdown
+    let pet: PetMood?
+
+    var body: some View {
+        let isPaused = countdown.isActive && !countdown.isRunning
+        Wings(notchSize: notchSize) {
+            HStack(spacing: 5) {
+                Image(systemName: isPaused ? "pause.fill" : "timer")
+                    .font(.system(size: 13, weight: .semibold))
+                if let pet { PetView(mood: pet) }
+            }
+        } right: {
+            Group {
+                if countdown.state == .finished {
+                    Text("Time's up")
+                } else {
+                    CountdownText(countdown: countdown)
+                }
+            }
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
+        }
+        .foregroundStyle(.orange)
+        .opacity(isPaused ? 0.5 : 1)
+        .animation(.easeOut(duration: 0.2), value: isPaused)
+    }
+}
+
 private struct ClaudeWings: View {
     let notchSize: CGSize
     let session: ClaudeSession
     let pet: PetMood?
 
     var body: some View {
-        Wings(notchSize: notchSize, wingWidth: IslandMetrics.claudeWingWidth) {
+        Wings(notchSize: notchSize, wingWidth: IslandMetrics.namedWingWidth) {
             HStack(spacing: 6) {
                 Image(systemName: session.symbol)
                     .font(.system(size: 13, weight: .semibold))
@@ -104,6 +139,41 @@ private struct ClaudeWings: View {
         }
         .foregroundStyle(session.color)
         .animation(.easeOut(duration: 0.2), value: session.state)
+    }
+}
+
+private struct CalendarWings: View {
+    let notchSize: CGSize
+    let event: CalendarEvent
+    let pet: PetMood?
+
+    var body: some View {
+        Wings(notchSize: notchSize, wingWidth: IslandMetrics.namedWingWidth) {
+            HStack(spacing: 6) {
+                Image(systemName: event.joinURL == nil ? "calendar" : "video.fill")
+                    .foregroundStyle(.green)
+                Text(event.title)
+                    .lineLimit(1)
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } right: {
+            HStack(spacing: 0) {
+                if let pet { PetView(mood: pet) }
+                Spacer(minLength: 6)
+                TimelineView(.periodic(from: .now, by: 5)) { context in
+                    Text(event.countdown(at: context.date))
+                        .foregroundStyle(.green)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, 14)
+        }
+        .font(.system(size: 12, weight: .semibold, design: .rounded))
+        .foregroundStyle(.white)
     }
 }
 

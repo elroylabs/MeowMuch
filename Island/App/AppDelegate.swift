@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         rebuildWindows()
         appModel.nowPlaying.start()
         appModel.claude.start()
+        appModel.calendar.start()
+        appModel.clipboard.start()
 
         appModel.openSettings = { [weak self] in self?.settingsWindow.show() }
         hotkeys.onTrigger = { [appModel] action in
@@ -56,13 +58,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         appModel.stopwatch.save()
+        appModel.countdown.save()
         appModel.nowPlaying.stop()
         appModel.claude.stop()
     }
 
     @objc nonisolated private func systemClockChanged() {
         // This notification can arrive on a background thread.
-        Task { @MainActor in self.appModel.stopwatch.save() }
+        Task { @MainActor in
+            self.appModel.stopwatch.save()
+            self.appModel.countdown.save()
+        }
     }
 
     @objc private func screensChanged() {

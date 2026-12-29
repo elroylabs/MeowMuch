@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 /// Owns the island panel for one screen.
@@ -15,6 +16,7 @@ final class NotchWindowController {
     private let panel: NotchPanel
     private var monitors: [Any] = []
     private var swipeTracker = SwipeTracker()
+    private var observers: Set<AnyCancellable> = []
 
     init(screen: NSScreen, appModel: AppModel) {
         let geometry = NotchGeometry(screen: screen)
@@ -39,9 +41,23 @@ final class NotchWindowController {
 
         hostingView.onMouseActivity = { [weak self] in self?.updateMouse() }
         installMonitors()
+
+        // The to-do list is the only place to type.
+        model.$isExpanded.combineLatest(model.$selectedTab)
+            .map { isExpanded, tab in isExpanded && tab == .todos }
+            .removeDuplicates()
+            // Published values arrive just before they change, so wait for the change.
+            .receive(on: DispatchQueue.main)
+            .sink { [panel] in panel.allowsTyping = $0 }
+            .store(in: &observers)
+        // Clicking in another app ends typing.
+        NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification, object: panel)
+            .sink { [model] _ in MainActor.assumeIsolated { model.setTyping(false) } }
+            .store(in: &observers)
     }
 
     func close() {
+        observers.removeAll()
         monitors.forEach(NSEvent.removeMonitor)
         monitors.removeAll()
         panel.orderOut(nil)

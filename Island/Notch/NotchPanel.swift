@@ -1,7 +1,7 @@
 import AppKit
 
-/// A borderless, transparent panel that floats above the menu bar and never
-/// takes keyboard focus away from the app you're using.
+/// A borderless, transparent panel that floats above the menu bar and doesn't
+/// take keyboard focus from the app you're using, except to type a to-do.
 final class NotchPanel: NSPanel {
     init(contentRect: NSRect) {
         super.init(
@@ -12,6 +12,8 @@ final class NotchPanel: NSPanel {
             defer: false)
 
         isFloatingPanel = true
+        // Clicking a button doesn't need the keyboard; clicking a text box does.
+        becomesKeyOnlyIfNeeded = true
         // The menu bar sits at .mainMenu, so go a few levels above it.
         level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
@@ -30,9 +32,22 @@ final class NotchPanel: NSPanel {
         ignoresMouseEvents = true
     }
 
-    // Never become key or main, so the active app keeps keyboard focus.
-    override var canBecomeKey: Bool { false }
+    /// On only while there's something to type in.
+    var allowsTyping = false {
+        didSet { if !allowsTyping, isKeyWindow { giveBackKeyboard() } }
+    }
+
+    // Normally never key, so the active app keeps keyboard focus.
+    override var canBecomeKey: Bool { allowsTyping }
     override var canBecomeMain: Bool { false }
+
+    /// Hiding the panel for an instant is how macOS hands the keyboard back to the
+    /// window you were using.
+    private func giveBackKeyboard() {
+        makeFirstResponder(nil)
+        orderOut(nil)
+        orderFrontRegardless()
+    }
 
     // AppKit normally pushes windows below the menu bar; we want to sit on it.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {

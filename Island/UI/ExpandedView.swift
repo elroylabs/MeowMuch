@@ -14,17 +14,12 @@ struct ExpandedView: View {
 
         VStack(spacing: 0) {
             // Header row, level with the notch. Controls go only on the sides.
-            HStack(spacing: 6) {
-                ForEach(IslandTab.allCases) { tab in
-                    HeaderButton(
-                        symbol: tab.symbol, label: tab.title, isSelected: model.selectedTab == tab
-                    ) {
-                        model.select(tab)
-                    }
-                }
+            HStack(spacing: 4) {
+                ForEach(IslandTab.left, content: tabButton)
                 Spacer(minLength: notch.width + 20)
+                ForEach(IslandTab.right, content: tabButton)
                 if model.appModel.showsPet { PetButton(appModel: model.appModel) }
-                HeaderButton(symbol: "gearshape.fill", label: "Settings", action: model.openSettings)
+                HeaderButton(symbol: "gearshape.fill", label: "Settings", color: iconColor, action: model.openSettings)
             }
             .padding(.horizontal, 22)
             .frame(height: notch.height)
@@ -36,10 +31,25 @@ struct ExpandedView: View {
                     MusicView(nowPlaying: model.appModel.nowPlaying) { model.artworkFrame = $0 }
                         .transition(tabTransition)
                 case .stopwatch:
-                    StopwatchView(stopwatch: model.appModel.stopwatch)
+                    ClockView(model: model)
                         .transition(tabTransition)
                 case .claude:
                     ClaudeView(claude: model.appModel.claude)
+                        .transition(tabTransition)
+                case .calendar:
+                    CalendarView(calendar: model.appModel.calendar)
+                        .transition(tabTransition)
+                case .todos:
+                    TodoView(todos: model.appModel.todos, onTyping: model.setTyping, onEscape: model.close)
+                        .transition(tabTransition)
+                case .files:
+                    FilesView(tray: model.appModel.tray, onSend: model.close)
+                        .transition(tabTransition)
+                case .clipboard:
+                    ClipboardView(clipboard: model.appModel.clipboard)
+                        .transition(tabTransition)
+                case .mirror:
+                    MirrorView(mirror: model.appModel.mirror)
                         .transition(tabTransition)
                 }
             }
@@ -51,6 +61,14 @@ struct ExpandedView: View {
                 ArtworkGlow(nowPlaying: model.appModel.nowPlaying)
                     .transition(.opacity)
             }
+        }
+    }
+
+    private var iconColor: Color { model.appModel.iconColor.visible }
+
+    private func tabButton(_ tab: IslandTab) -> some View {
+        HeaderButton(symbol: tab.symbol, label: tab.title, color: iconColor, isSelected: model.selectedTab == tab) {
+            model.select(tab)
         }
     }
 }
@@ -72,6 +90,7 @@ private struct TabTransition: Transition {
 private struct HeaderButton: View {
     let symbol: String
     let label: String
+    let color: Color
     var isSelected = false
     let action: () -> Void
 
@@ -79,9 +98,11 @@ private struct HeaderButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(color)
+                // Fade the whole icon: fading its color leaves some symbols brighter.
+                .opacity(isSelected ? 1 : 0.65)
                 .frame(width: 30, height: 22)
-                .background(Capsule().fill(.white.opacity(isSelected ? 0.18 : 0)))
-                .foregroundStyle(.white.opacity(isSelected ? 1 : 0.55))
+                .background(Capsule().fill(color.opacity(isSelected ? 0.18 : 0)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

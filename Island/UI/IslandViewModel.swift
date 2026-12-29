@@ -13,14 +13,24 @@ enum IslandPresentation: Equatable {
 }
 
 enum IslandTab: String, CaseIterable, Identifiable {
-    case music, stopwatch, claude
+    case music, stopwatch, calendar, todos, claude, files, clipboard, mirror
+
+    /// Which side of the notch each tab's button is on.
+    static let left: [IslandTab] = [.music, .stopwatch, .calendar, .todos, .claude]
+    static let right: [IslandTab] = [.files, .clipboard, .mirror]
+
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .music: "Music"
-        case .stopwatch: "Stopwatch"
+        case .stopwatch: "Stopwatch and timer"
+        case .calendar: "Calendar"
+        case .todos: "To-dos"
         case .claude: "Claude"
+        case .files: "Files and AirDrop"
+        case .clipboard: "Clipboard"
+        case .mirror: "Mirror"
         }
     }
 
@@ -28,15 +38,21 @@ enum IslandTab: String, CaseIterable, Identifiable {
         switch self {
         case .music: "music.note"
         case .stopwatch: "stopwatch"
+        case .calendar: "calendar"
+        case .todos: "checklist"
         case .claude: "sparkles"
+        case .files: "tray.full.fill"
+        case .clipboard: "doc.on.clipboard"
+        case .mirror: "web.camera"
         }
     }
 
     init(_ activity: LiveActivity) {
         self = switch activity {
         case .music: .music
-        case .stopwatch: .stopwatch
+        case .stopwatch, .timer: .stopwatch
         case .claude: .claude
+        case .calendar: .calendar
         }
     }
 }
@@ -52,8 +68,13 @@ final class IslandViewModel: ObservableObject {
     @Published private(set) var selectedTab: IslandTab = .stopwatch
     /// Whether the last tab change went to the right, so tabs slide the matching way.
     private(set) var movedForward = true
+    /// Whether the stopwatch tab shows the timer instead.
+    @Published var showsTimer = false
     /// Where the album art is in the panel, measured from the top left.
     var artworkFrame = CGRect.zero
+
+    /// While you type, the island stays open even if the pointer wanders off.
+    private(set) var isTyping = false
 
     private var isHovering = false
     private var hoverTask: Task<Void, Never>?
@@ -137,8 +158,40 @@ final class IslandViewModel: ObservableObject {
                 guard !Task.isCancelled else { return }
                 self?.setExpanded(true)
             }
-        } else {
+        } else if !isTyping {
             setExpanded(false)
+        }
+    }
+
+    func setTyping(_ typing: Bool) {
+        guard typing != isTyping else { return }
+        isTyping = typing
+        if !typing, !isHovering { setExpanded(false) }
+    }
+
+    /// Closes the island even if the pointer is still over it.
+    func close() {
+        hoverTask?.cancel()
+        isTyping = false
+        setExpanded(false)
+    }
+
+    /// Something is being dragged over the island, so offer the tray and AirDrop.
+    func fileDragEntered() {
+        hoverTask?.cancel()
+        isHovering = true
+        setExpanded(true)
+        if selectedTab != .files { select(.files) }
+    }
+
+    /// The mouse doesn't report normal moves during a drag, so check where it went.
+    /// Waits a moment: moving between two drop areas counts as leaving one.
+    func fileDragExited() {
+        hoverTask?.cancel()
+        hoverTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.3))
+            guard let self, !Task.isCancelled else { return }
+            setHovering(hitRect.contains(NSEvent.mouseLocation))
         }
     }
 
@@ -183,8 +236,7 @@ final class IslandViewModel: ObservableObject {
 
     /// The gear button. Closes the island so it isn't in the way.
     func openSettings() {
-        hoverTask?.cancel()
-        setExpanded(false)
+        close()
         appModel.openSettings()
     }
 
@@ -193,7 +245,11 @@ final class IslandViewModel: ObservableObject {
         // Open on the tab for whatever is showing beside the notch.
         if expanded, let activity = appModel.liveActivity {
             selectedTab = IslandTab(activity)
+            if activity == .timer { showsTimer = true }
+            if activity == .stopwatch { showsTimer = false }
         }
+        // You've noticed, so it can stop ringing.
+        if expanded { appModel.countdown.silence() }
         withAnimation(IslandMetrics.spring) {
             isExpanded = expanded
         }

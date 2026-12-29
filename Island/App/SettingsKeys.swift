@@ -13,6 +13,12 @@ enum SettingsKey {
     /// Whether the cat lives in the island.
     static let showsPet = "showsPet"
 
+    /// Whether to remember what you copy. Off until you turn it on.
+    static let clipboardHistory = "clipboardHistory"
+
+    /// The color of the island's icons, as "#RRGGBB".
+    static let iconColor = "iconColor"
+
     static let defaults: [String: Any] = [
         hoverDelay: 0.15,
         showOnAllDisplays: false,

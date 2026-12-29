@@ -5,11 +5,14 @@ import SwiftUI
 struct IslandRootView: View {
     @ObservedObject var model: IslandViewModel
     @State private var confettiStart: Date?
+    @State private var isFileOver = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The Claude task that finished moments ago, if the cat should throw confetti for it.
-    private var finishedTaskID: String? {
-        guard model.appModel.showsPet, let session = model.appModel.claude.urgent,
+    /// The timer or Claude task that just finished, if the cat should throw confetti for it.
+    private var celebrationID: String? {
+        guard model.appModel.showsPet else { return nil }
+        if model.appModel.countdown.state == .finished { return "timer" }
+        guard let session = model.appModel.claude.urgent,
               session.state == .finished else { return nil }
         return session.id
     }
@@ -31,6 +34,15 @@ struct IslandRootView: View {
         .frame(width: size.width, height: size.height)
         .contentShape(shape)
         .onTapGesture { model.handleClick() }
+        // Files dropped anywhere on the island go in the tray, except on AirDrop.
+        .onDrop(of: [.fileURL], isTargeted: $isFileOver) { providers in
+            FileDrop.load(providers) { files in
+                withAnimation(IslandMetrics.spring) { model.appModel.tray.add(files) }
+            }
+        }
+        .onChange(of: isFileOver) { _, isFileOver in
+            if isFileOver { model.fileDragEntered() } else { model.fileDragExited() }
+        }
         .animation(IslandMetrics.spring, value: model.presentation)
         .animation(IslandMetrics.spring, value: size)
         // Pin the island to the top center of the (larger) panel.
@@ -41,9 +53,9 @@ struct IslandRootView: View {
                 ConfettiView(start: confettiStart, islandSize: size).id(confettiStart)
             }
         }
-        .task(id: finishedTaskID) {
+        .task(id: celebrationID) {
             confettiStart = nil
-            guard finishedTaskID != nil, !reduceMotion, !model.isExpanded else { return }
+            guard celebrationID != nil, !reduceMotion, !model.isExpanded else { return }
             confettiStart = Date()
             try? await Task.sleep(for: .seconds(ConfettiView.duration))
             guard !Task.isCancelled else { return }

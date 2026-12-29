@@ -3,18 +3,20 @@ import Foundation
 
 /// Something worth showing beside the notch while the island is collapsed.
 enum LiveActivity: String, CaseIterable, Identifiable {
-    case stopwatch, music, claude
+    case stopwatch, timer, music, claude, calendar
 
-    /// The ones you can put first in Settings. Claude decides by urgency instead.
+    /// The ones you can put first in Settings. Claude and Calendar decide by urgency instead.
     static let prioritizable: [LiveActivity] = [.stopwatch, .music]
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .stopwatch: "Stopwatch"
+        case .stopwatch: "Stopwatch or timer"
+        case .timer: "Timer"
         case .music: "Music"
         case .claude: "Claude"
+        case .calendar: "Calendar"
         }
     }
 }
@@ -23,8 +25,14 @@ enum LiveActivity: String, CaseIterable, Identifiable {
 @MainActor
 final class AppModel: ObservableObject {
     let stopwatch = Stopwatch()
+    let countdown = Countdown()
     let nowPlaying: NowPlayingModel
     let claude = ClaudeActivityModel()
+    let calendar = CalendarModel()
+    let todos = TodoList()
+    let tray = FileTray()
+    let clipboard = ClipboardHistory()
+    let mirror = MirrorCamera()
 
     /// Opens the Settings window. Set by AppDelegate.
     var openSettings: () -> Void = {}
@@ -39,6 +47,11 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(showsPet, forKey: SettingsKey.showsPet) }
     }
 
+    /// The color of the open island's icons.
+    @Published var iconColor: IconColor {
+        didSet { UserDefaults.standard.set(iconColor.hex, forKey: SettingsKey.iconColor) }
+    }
+
     private var observers: Set<AnyCancellable> = []
 
     init(nowPlayingProvider: NowPlayingProvider? = nil) {
@@ -46,10 +59,12 @@ final class AppModel: ObservableObject {
         priority = UserDefaults.standard.string(forKey: SettingsKey.activityPriority)
             .flatMap(LiveActivity.init) ?? .stopwatch
         showsPet = UserDefaults.standard.object(forKey: SettingsKey.showsPet) as? Bool ?? true
+        iconColor = UserDefaults.standard.string(forKey: SettingsKey.iconColor)
+            .flatMap(IconColor.init(hex:)) ?? .white
 
         // Pass changes along, so the islands redraw and resize.
         stopwatch.objectWillChange
-            .merge(with: nowPlaying.objectWillChange, claude.objectWillChange)
+            .merge(with: countdown.objectWillChange, nowPlaying.objectWillChange, claude.objectWillChange, calendar.objectWillChange)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &observers)
     }
@@ -57,14 +72,27 @@ final class AppModel: ObservableObject {
     /// What to show beside the notch. A paused stopwatch stays visible (dimmed) but
     /// gives way to music, so it can't hide the song you're listening to. Claude takes over
     /// when it finishes or needs you; while it works, its bar sits below the others.
+    /// An event about to start comes next.
+    /// A timer that has run out beats everything, and a running one beats the stopwatch.
     var liveActivity: LiveActivity? {
+        if countdown.state == .finished { return .timer }
         if claude.urgent != nil { return .claude }
-        return switch (stopwatch.isRunning, nowPlaying.isActive) {
-        case (true, true): priority
-        case (true, false): .stopwatch
+        if calendar.startingSoon != nil { return .calendar }
+        let clock: LiveActivity = countdown.isRunning ? .timer : .stopwatch
+        return switch (stopwatch.isRunning || countdown.isRunning, nowPlaying.isActive) {
+        case (true, true): priority == .stopwatch ? clock : .music
+        case (true, false): clock
         case (false, true): .music
         case (false, false):
-            if claude.featured != nil { .claude } else if stopwatch.hasStarted { .stopwatch } else { nil }
+            if claude.featured != nil {
+                .claude
+            } else if countdown.isActive {
+                .timer
+            } else if stopwatch.hasStarted {
+                .stopwatch
+            } else {
+                nil
+            }
         }
     }
 }

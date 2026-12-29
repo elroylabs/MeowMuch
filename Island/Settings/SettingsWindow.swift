@@ -10,6 +10,7 @@ final class SettingsWindow {
     private let appModel: AppModel
     private let hotkeys: HotkeyCenter
     private var window: NSWindow?
+    private var closeObserver: NSObjectProtocol?
 
     init(appModel: AppModel, hotkeys: HotkeyCenter) {
         self.appModel = appModel
@@ -35,6 +36,16 @@ final class SettingsWindow {
         window.isReleasedWhenClosed = false
         // Open on the desktop you're using, not the one it was last on.
         window.collectionBehavior = .moveToActiveSpace
+
+        // The icon color picker should open on the wheel, and not outlive this window.
+        NSColorPanel.setPickerMode(.wheel)
+        closeObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated {
+                if NSColorPanel.sharedColorPanelExists { NSColorPanel.shared.close() }
+            }
+        }
         return window
     }
 

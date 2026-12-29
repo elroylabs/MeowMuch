@@ -15,15 +15,15 @@ struct StopwatchTimeText: View {
     }
 }
 
-/// The Stopwatch tab: time and buttons on the left, laps on the right.
+/// The stopwatch: time and buttons on the left, laps on the right.
 struct StopwatchView: View {
     @ObservedObject var stopwatch: Stopwatch
 
     var body: some View {
         HStack(spacing: 20) {
-            VStack(spacing: 14) {
+            VStack(spacing: 8) {
                 StopwatchTimeText(stopwatch: stopwatch, refreshInterval: 1 / 60)
-                    .font(.system(size: 40, weight: .medium, design: .rounded))
+                    .font(.system(size: 36, weight: .medium, design: .rounded))
                     .foregroundStyle(.white)
                 HStack(spacing: 10) {
                     secondaryButton
@@ -39,8 +39,8 @@ struct StopwatchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(.horizontal, 28)
-        .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 10)
     }
 
     private var primaryTitle: String {
@@ -60,7 +60,7 @@ struct StopwatchView: View {
     }
 }
 
-private struct StopwatchButton: View {
+struct StopwatchButton: View {
     let title: String
     let color: Color
     let action: () -> Void
