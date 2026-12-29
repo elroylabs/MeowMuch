@@ -45,6 +45,11 @@ struct SettingsView: View {
             Section("AI assistant") {
                 AssistantRows(assistant: appModel.assistant)
             }
+            // The menu bar icon can end up hidden behind the notch, so offer it here too.
+            Section {
+                Button("Quit MeowMuch") { NSApp.terminate(nil) }
+                    .frame(maxWidth: .infinity)
+            }
         }
         .formStyle(.grouped)
     }

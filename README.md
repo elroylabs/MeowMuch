@@ -23,6 +23,8 @@ Needs macOS 14 or later, an Apple Silicon Mac, and Xcode to build. On screens wi
 
 This builds MeowMuch, puts it in your Applications folder, and opens it. If you're running MeowMuch from Xcode, stop it there first. Run the script again after changing the code.
 
+To quit, open Settings with the gear in the island and click **Quit MeowMuch**, or use the menu bar icon.
+
 To work on it, open `MeowMuch.xcodeproj` and press ⌘R.
 
 ## Using it
