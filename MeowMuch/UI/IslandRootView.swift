@@ -8,11 +8,11 @@ struct IslandRootView: View {
     @State private var isFileOver = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The timer or Claude task that just finished, if the cat should throw confetti for it.
+    /// The timer or AI task that just finished, if the cat should throw confetti for it.
     private var celebrationID: String? {
         guard model.appModel.showsPet else { return nil }
         if model.appModel.countdown.state == .finished { return "timer" }
-        guard let session = model.appModel.claude.urgent,
+        guard let session = model.appModel.assistant.urgent,
               session.state == .finished else { return nil }
         return session.id
     }
@@ -82,8 +82,8 @@ struct IslandRootView: View {
                     appModel: model.appModel)
                     .id(activity)
                     .transition(.islandContent)
-                if let session = model.appModel.claude.featured {
-                    ClaudeProgressBar(session: session, height: 3)
+                if let session = model.appModel.assistant.featured {
+                    AssistantProgressBar(session: session, height: 3)
                         .padding(.horizontal, 18)
                         .padding(.top, 1)
                         .transition(.opacity)

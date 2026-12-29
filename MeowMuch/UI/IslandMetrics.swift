@@ -7,12 +7,12 @@ enum IslandMetrics {
 
     /// How far the compact "wings" stick out on each side of the notch.
     static let wingWidth: CGFloat = 80
-    /// Claude's and Calendar's wings are wider, to fit a name.
+    /// The assistant's and Calendar's wings are wider, to fit a name.
     static let namedWingWidth: CGFloat = 150
 
     static func wingWidth(for activity: LiveActivity) -> CGFloat {
         switch activity {
-        case .claude, .calendar: namedWingWidth
+        case .assistant, .calendar: namedWingWidth
         case .music, .stopwatch, .timer: wingWidth
         }
     }
@@ -22,8 +22,8 @@ enum IslandMetrics {
 
     /// Radius of the compact island's top flares, which take up the wings' outer edge.
     static let compactTopRadius: CGFloat = 6
-    /// Extra height below the notch for Claude's progress bar.
-    static let claudeBarHeight: CGFloat = 9
+    /// Extra height below the notch for the assistant's progress bar.
+    static let assistantBarHeight: CGFloat = 9
     /// Height of the expanded content area below the notch row.
     static let expandedContentHeight: CGFloat = 150
     static let expandedMinWidth: CGFloat = 620

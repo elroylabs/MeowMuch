@@ -1,9 +1,9 @@
 import SwiftUI
 
-extension ClaudeSession {
+extension AssistantSession {
     var color: Color {
         switch state {
-        case .working: Color(red: 0.87, green: 0.49, blue: 0.36)
+        case .working: provider.color
         case .needsInput: .yellow
         case .finished: .green
         case .failed: .red
@@ -47,10 +47,10 @@ extension ClaudeSession {
     }
 }
 
-/// Fills up when Claude has a task list. Otherwise a highlight sweeps along it, since
+/// Fills up when the assistant has a task list. Otherwise a highlight sweeps along it, since
 /// there's no honest way to say how far along the work is.
-struct ClaudeProgressBar: View {
-    let session: ClaudeSession
+struct AssistantProgressBar: View {
+    let session: AssistantSession
     var height: CGFloat = 4
 
     var body: some View {
@@ -79,25 +79,25 @@ struct ClaudeProgressBar: View {
         .animation(IslandMetrics.spring, value: session.progress)
         .animation(.easeOut(duration: 0.25), value: session.state)
         .accessibilityElement()
-        .accessibilityLabel("Claude progress")
+        .accessibilityLabel("\(session.provider.title) progress")
         .accessibilityValue(session.longStatus)
     }
 }
 
-/// The Claude tab: every recent session with its own bar.
-struct ClaudeView: View {
-    @ObservedObject var claude: ClaudeActivityModel
+/// The assistant tab: every recent session with its own bar.
+struct AssistantView: View {
+    @ObservedObject var assistant: AssistantActivityModel
 
     var body: some View {
-        if claude.sessions.isEmpty {
+        if assistant.sessions.isEmpty {
             VStack(spacing: 6) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 26, weight: .medium))
-                Text("No Claude tasks")
+                Text("No \(assistant.provider.title) tasks")
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
-                Text(ClaudeHooks().isInstalled
-                     ? "Tasks you start in Claude Code will show up here."
-                     : "Turn on Claude Code progress in MeowMuch's settings.")
+                Text(AssistantHooks(assistant.provider).isInstalled
+                     ? "Tasks you start in \(assistant.provider.tools) will show up here."
+                     : "Turn on task progress in MeowMuch's settings.")
                     .font(.system(size: 11, design: .rounded))
                     .opacity(0.7)
             }
@@ -105,7 +105,7 @@ struct ClaudeView: View {
         } else {
             ScrollView {
                 LazyVStack(spacing: 12) {
-                    ForEach(claude.sessions) { ClaudeSessionRow(session: $0) }
+                    ForEach(assistant.sessions) { AssistantSessionRow(session: $0) }
                 }
                 .padding(.vertical, 10)
             }
@@ -116,8 +116,8 @@ struct ClaudeView: View {
     }
 }
 
-private struct ClaudeSessionRow: View {
-    let session: ClaudeSession
+private struct AssistantSessionRow: View {
+    let session: AssistantSession
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -137,7 +137,7 @@ private struct ClaudeSessionRow: View {
                 .fixedSize()
             }
             .font(.system(size: 12, weight: .semibold, design: .rounded))
-            ClaudeProgressBar(session: session)
+            AssistantProgressBar(session: session)
             Text(session.folder)
                 .font(.system(size: 10, weight: .medium, design: .rounded))
                 .foregroundStyle(.white.opacity(0.45))

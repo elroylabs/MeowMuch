@@ -42,8 +42,8 @@ struct SettingsView: View {
                 Toggle("Show the cat", isOn: $appModel.showsPet)
                 ClipboardRow(clipboard: appModel.clipboard)
             }
-            Section("Claude Code") {
-                ClaudeProgressRow()
+            Section("AI assistant") {
+                AssistantRows(assistant: appModel.assistant)
             }
         }
         .formStyle(.grouped)
@@ -99,29 +99,52 @@ private struct ClipboardRow: View {
     }
 }
 
-private struct ClaudeProgressRow: View {
-    @State private var isOn = ClaudeHooks().isInstalled
+private struct AssistantRows: View {
+    @ObservedObject var assistant: AssistantActivityModel
+    @State private var isOn = false
     @State private var errorMessage: String?
 
     var body: some View {
-        Toggle(isOn: Binding(get: { isOn }, set: set)) {
+        Picker("Assistant", selection: Binding(get: { assistant.provider }, set: choose)) {
+            ForEach(AssistantProvider.allCases) { Text($0.title).tag($0) }
+        }
+        Toggle(isOn: Binding(get: { isOn }, set: turn)) {
             Text("Show task progress")
             if let errorMessage {
                 Text(errorMessage).foregroundStyle(.orange)
             } else {
-                Text("Adds hooks to ~/.claude/settings.json. Turning this off removes them.")
+                Text(note)
             }
+        }
+        .onAppear(perform: refresh)
+    }
+
+    private var note: String {
+        if assistant.provider == .chatGPT, isOn {
+            return "One more step: type /hooks in Codex and approve MeowMuch."
+        }
+        return "Works with \(assistant.provider.tools). Adds hooks to its settings, and removes them when off."
+    }
+
+    private func choose(_ provider: AssistantProvider) {
+        attempt { try assistant.switchTo(provider) }
+    }
+
+    private func turn(_ enabled: Bool) {
+        let hooks = AssistantHooks(assistant.provider)
+        attempt {
+            if enabled { try hooks.install() } else { try hooks.uninstall() }
         }
     }
 
-    private func set(_ enabled: Bool) {
+    private func attempt(_ change: () throws -> Void) {
         errorMessage = nil
-        do {
-            if enabled { try ClaudeHooks().install() } else { try ClaudeHooks().uninstall() }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isOn = ClaudeHooks().isInstalled
+        do { try change() } catch { errorMessage = error.localizedDescription }
+        refresh()
+    }
+
+    private func refresh() {
+        isOn = AssistantHooks(assistant.provider).isInstalled
     }
 }
 

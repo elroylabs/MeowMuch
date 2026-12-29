@@ -33,8 +33,8 @@ struct ExpandedView: View {
                 case .stopwatch:
                     ClockView(model: model)
                         .transition(tabTransition)
-                case .claude:
-                    ClaudeView(claude: model.appModel.claude)
+                case .assistant:
+                    AssistantView(assistant: model.appModel.assistant)
                         .transition(tabTransition)
                 case .calendar:
                     CalendarView(calendar: model.appModel.calendar)

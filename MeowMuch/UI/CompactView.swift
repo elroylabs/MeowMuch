@@ -4,7 +4,7 @@ import SwiftUI
 struct CompactView: View {
     let activity: LiveActivity
     let notchSize: CGSize
-    /// Observed, so the wings update when a Claude task changes state.
+    /// Observed, so the wings update when an AI task changes state.
     @ObservedObject var appModel: AppModel
 
     /// Nil when the cat is turned off.
@@ -22,9 +22,9 @@ struct CompactView: View {
             if let event = appModel.calendar.startingSoon {
                 CalendarWings(notchSize: notchSize, event: event, pet: pet)
             }
-        case .claude:
-            if let session = appModel.claude.featured {
-                ClaudeWings(notchSize: notchSize, session: session, pet: pet)
+        case .assistant:
+            if let session = appModel.assistant.featured {
+                AssistantWings(notchSize: notchSize, session: session, pet: pet)
             }
         }
     }
@@ -102,9 +102,9 @@ private struct CountdownWings: View {
     }
 }
 
-private struct ClaudeWings: View {
+private struct AssistantWings: View {
     let notchSize: CGSize
-    let session: ClaudeSession
+    let session: AssistantSession
     let pet: PetMood?
 
     var body: some View {
@@ -113,10 +113,18 @@ private struct ClaudeWings: View {
                 Image(systemName: session.symbol)
                     .font(.system(size: 13, weight: .semibold))
                     .contentTransition(.symbolEffect(.replace))
-                Text(session.shortName)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
+                TimelineView(.periodic(from: session.stateSince, by: 1)) { context in
+                    // No cat, no cat talk: show the task's name instead.
+                    let text = pet == nil ? session.shortName : session.catPhrase(at: context.date)
+                    Text(text)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        // Shrink a phrase a little if needed, but let long names trail off.
+                        .minimumScaleFactor(pet == nil ? 1 : 0.8)
+                        .contentTransition(.opacity)
+                        .animation(.easeInOut(duration: 0.3), value: text)
+                }
             }
             .padding(.leading, 14)
             .padding(.trailing, 8)

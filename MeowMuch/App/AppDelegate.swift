@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         lastShowOnAllDisplays = UserDefaults.standard.bool(forKey: SettingsKey.showOnAllDisplays)
         rebuildWindows()
         appModel.nowPlaying.start()
-        appModel.claude.start()
+        appModel.assistant.start()
         appModel.calendar.start()
         appModel.clipboard.start()
 
@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appModel.stopwatch.save()
         appModel.countdown.save()
         appModel.nowPlaying.stop()
-        appModel.claude.stop()
+        appModel.assistant.stop()
     }
 
     @objc nonisolated private func systemClockChanged() {

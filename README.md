@@ -10,8 +10,8 @@ A cat that lives in your MacBook's notch, and gets things done. Hover over the n
 - **Files and AirDrop:** drag files onto the notch to keep them handy or to send them
 - **Clipboard:** your last 20 copies. Off until you turn it on
 - **Mirror:** a quick look at yourself before a call
-- **Claude Code:** a progress bar while a task runs, and a notice when it finishes or needs you
-- **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when Claude finishes. Click it in the open island to pet it, or turn it off in Settings
+- **AI assistant:** a progress bar while Claude, Gemini or ChatGPT works on a task, and a notice when it finishes or needs you
+- **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when your assistant finishes. While a task runs it tells you how things are going, like "Meowch is cooking" and "Dinner is ready!". Click it in the open island to pet it, or turn it off in Settings
 
 Needs macOS 14 or later, an Apple Silicon Mac, and Xcode to build. On screens without a notch it draws a small pill instead.
 
@@ -41,7 +41,20 @@ These shortcuts work in any app and can be changed in Settings:
 
 The calendar, camera and clipboard need your permission, and MeowMuch asks the first time you use each one. Clipboard history stays in memory and is gone when MeowMuch quits, and nothing from the camera is recorded. The file tray only remembers where files are, so clearing it never deletes them.
 
-To see Claude Code tasks, turn on **Show task progress** in Settings. It adds hooks to `~/.claude/settings.json` that send events to MeowMuch on this Mac only. Turning it off removes them.
+### AI assistant
+
+Pick Claude, Gemini or ChatGPT in Settings, then turn on **Show task progress**. It works with their coding tools, not with chats in a browser or chat app:
+
+| Assistant | Works with | Hooks are added to |
+|---|---|---|
+| Claude | Claude Code | `~/.claude/settings.json` |
+| Gemini | Antigravity and Gemini CLI | `~/.gemini/config/hooks.json` and `~/.gemini/settings.json` |
+| ChatGPT | Codex | `~/.codex/hooks.json` |
+
+The hooks send events to MeowMuch on this Mac only. Turning progress off, or switching assistant, removes them.
+
+- **Codex** ignores new hooks until you approve them: type `/hooks` in Codex.
+- **Antigravity** doesn't report when it's waiting for your permission, so MeowMuch can't show that.
 
 ## Credits
 

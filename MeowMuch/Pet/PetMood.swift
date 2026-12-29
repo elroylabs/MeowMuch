@@ -59,8 +59,8 @@ extension AppModel {
     /// The cat reacts to whatever is showing beside the notch.
     var petMood: PetMood {
         switch liveActivity {
-        case .claude:
-            switch claude.featured?.state {
+        case .assistant:
+            switch assistant.featured?.state {
             case .needsInput: .waving
             case .finished: .celebrating
             case .failed: .sad

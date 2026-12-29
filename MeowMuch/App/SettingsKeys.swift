@@ -19,6 +19,9 @@ enum SettingsKey {
     /// The color of the island's icons, as "#RRGGBB".
     static let iconColor = "iconColor"
 
+    /// Which `AssistantProvider`'s tasks to show.
+    static let assistantProvider = "assistantProvider"
+
     static let defaults: [String: Any] = [
         hoverDelay: 0.15,
         showOnAllDisplays: false,

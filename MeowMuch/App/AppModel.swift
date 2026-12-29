@@ -3,9 +3,9 @@ import Foundation
 
 /// Something worth showing beside the notch while the island is collapsed.
 enum LiveActivity: String, CaseIterable, Identifiable {
-    case stopwatch, timer, music, claude, calendar
+    case stopwatch, timer, music, assistant, calendar
 
-    /// The ones you can put first in Settings. Claude and Calendar decide by urgency instead.
+    /// The ones you can put first in Settings. The assistant and Calendar decide by urgency instead.
     static let prioritizable: [LiveActivity] = [.stopwatch, .music]
 
     var id: String { rawValue }
@@ -15,7 +15,7 @@ enum LiveActivity: String, CaseIterable, Identifiable {
         case .stopwatch: "Stopwatch or timer"
         case .timer: "Timer"
         case .music: "Music"
-        case .claude: "Claude"
+        case .assistant: "AI assistant"
         case .calendar: "Calendar"
         }
     }
@@ -27,7 +27,7 @@ final class AppModel: ObservableObject {
     let stopwatch = Stopwatch()
     let countdown = Countdown()
     let nowPlaying: NowPlayingModel
-    let claude = ClaudeActivityModel()
+    let assistant = AssistantActivityModel()
     let calendar = CalendarModel()
     let todos = TodoList()
     let tray = FileTray()
@@ -64,19 +64,19 @@ final class AppModel: ObservableObject {
 
         // Pass changes along, so the islands redraw and resize.
         stopwatch.objectWillChange
-            .merge(with: countdown.objectWillChange, nowPlaying.objectWillChange, claude.objectWillChange, calendar.objectWillChange)
+            .merge(with: countdown.objectWillChange, nowPlaying.objectWillChange, assistant.objectWillChange, calendar.objectWillChange)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &observers)
     }
 
     /// What to show beside the notch. A paused stopwatch stays visible (dimmed) but
-    /// gives way to music, so it can't hide the song you're listening to. Claude takes over
+    /// gives way to music, so it can't hide the song you're listening to. The assistant takes over
     /// when it finishes or needs you; while it works, its bar sits below the others.
     /// An event about to start comes next.
     /// A timer that has run out beats everything, and a running one beats the stopwatch.
     var liveActivity: LiveActivity? {
         if countdown.state == .finished { return .timer }
-        if claude.urgent != nil { return .claude }
+        if assistant.urgent != nil { return .assistant }
         if calendar.startingSoon != nil { return .calendar }
         let clock: LiveActivity = countdown.isRunning ? .timer : .stopwatch
         return switch (stopwatch.isRunning || countdown.isRunning, nowPlaying.isActive) {
@@ -84,8 +84,8 @@ final class AppModel: ObservableObject {
         case (true, false): clock
         case (false, true): .music
         case (false, false):
-            if claude.featured != nil {
-                .claude
+            if assistant.featured != nil {
+                .assistant
             } else if countdown.isActive {
                 .timer
             } else if stopwatch.hasStarted {

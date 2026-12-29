@@ -1,22 +1,26 @@
 import Combine
 import Foundation
 
-/// One Claude Code session and how its current task is going.
-struct ClaudeSession: Identifiable, Equatable {
+/// One session with an AI coding tool and how its current task is going.
+struct AssistantSession: Identifiable, Equatable {
     enum State { case working, needsInput, finished, failed }
 
     let id: String
+    let provider: AssistantProvider
     /// The request, or the session's title if we haven't seen one.
     var title: String
-    /// The name Claude or the user gave the whole session, if any.
+    /// The name the assistant or the user gave the whole session, if any.
     var sessionTitle: String?
     var folder: String
-    var state = State.working
+    var state = State.working {
+        didSet { if state != oldValue { stateSince = Date() } }
+    }
+    private(set) var stateSince = Date()
     var startedAt = Date()
     var endedAt: Date?
     var lastEventAt = Date()
 
-    /// From Claude's own task list. Many tasks don't have one.
+    /// From the assistant's own task list. Many tasks don't have one.
     var tasksDone = 0
     var tasksTotal = 0
 
@@ -36,7 +40,8 @@ struct ClaudeSession: Identifiable, Equatable {
     static func withoutLeadIn(_ text: String) -> String {
         let leadIns = [
             "can you", "could you", "would you", "will you", "i want you to", "i need you to",
-            "i'd like you to", "help me", "please", "also", "yes", "ok", "okay", "now", "hey", "claude",
+            "i'd like you to", "help me", "please", "also", "yes", "ok", "okay", "now", "hey",
+            "claude", "gemini", "chatgpt", "codex",
         ]
         var rest = Substring(text)
         while let leadIn = leadIns.first(where: { startsWithWords($0, in: rest) }) {
@@ -58,44 +63,77 @@ struct ClaudeSession: Identifiable, Equatable {
     fileprivate var waitingAgentID: String?
 }
 
-/// Follows Claude Code sessions using the messages its hooks send.
+/// Follows the chosen assistant's sessions using the messages its hooks send.
 @MainActor
-final class ClaudeActivityModel: ObservableObject {
+final class AssistantActivityModel: ObservableObject {
     /// Newest first.
-    @Published private(set) var sessions: [ClaudeSession] = []
+    @Published private(set) var sessions: [AssistantSession] = []
     /// A session that ended moments ago, shown beside the notch for a few seconds.
     @Published private(set) var justEndedID: String?
 
     /// How long a result stays beside the notch.
     var resultDuration: TimeInterval = 8
 
-    private lazy var server = ClaudeEventServer { [weak self] in self?.handle($0) }
+    /// Whose tasks to show.
+    @Published private(set) var provider = UserDefaults.standard.string(forKey: SettingsKey.assistantProvider)
+        .flatMap(AssistantProvider.init) ?? .claude
+
+    private var server: AssistantEventServer?
     private var clearResultTask: Task<Void, Never>?
     private var cleanupTimer: Timer?
 
     func start() {
-        server.start()
+        listen()
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.removeOldSessions() }
         }
     }
 
     func stop() {
-        server.stop()
+        server?.stop()
+        server = nil
         cleanupTimer?.invalidate()
     }
 
+    private func listen() {
+        let provider = provider
+        server?.stop()
+        server = AssistantEventServer(path: AssistantEventServer.socketPath(for: provider)) { [weak self] event in
+            // One may still be on its way after a switch.
+            guard self?.provider == provider else { return }
+            self?.handle(event)
+        }
+        server?.start()
+    }
+
+    /// Shows another assistant's tasks instead. If progress is on, the hooks move too.
+    func switchTo(_ new: AssistantProvider, home: URL = .homeDirectory) throws {
+        guard new != provider else { return }
+        let oldHooks = AssistantHooks(provider, home: home)
+        let isOn = oldHooks.isInstalled
+        // First, so nothing changes if it fails.
+        if isOn { try AssistantHooks(new, home: home).install() }
+
+        provider = new
+        UserDefaults.standard.set(new.rawValue, forKey: SettingsKey.assistantProvider)
+        sessions = []
+        justEndedID = nil
+        if server != nil { listen() }
+
+        if isOn { try oldHooks.uninstall() }
+    }
+
     /// Something you'd want to know right now, so it goes ahead of music and the stopwatch.
-    var urgent: ClaudeSession? {
+    var urgent: AssistantSession? {
         sessions.first { $0.state == .needsInput } ?? sessions.first { $0.id == justEndedID }
     }
 
     /// The session to show while the island is collapsed.
-    var featured: ClaudeSession? {
+    var featured: AssistantSession? {
         urgent ?? sessions.first { $0.state == .working }
     }
 
-    func handle(_ event: ClaudeEvent) {
+    func handle(_ event: AssistantEvent) {
         switch event.kind {
         case .interrupted, .sessionEnded:
             // A session that finished and then closed still gets its moment.
@@ -106,11 +144,17 @@ final class ClaudeActivityModel: ObservableObject {
         }
 
         var session = sessions.first { $0.id == event.sessionID }
-            ?? ClaudeSession(id: event.sessionID, title: "", folder: event.folder)
+            ?? AssistantSession(id: event.sessionID, provider: provider, title: "", folder: event.folder)
         session.lastEventAt = Date()
         if let title = event.sessionTitle { session.sessionTitle = title }
 
-        switch event.kind {
+        var kind = event.kind
+        if case .modelCalled(let prompt) = kind {
+            let isNewTurn = session.title.isEmpty || session.endedAt != nil
+            kind = isNewTurn ? .started(prompt: prompt) : .progressed
+        }
+
+        switch kind {
         case .started(let prompt):
             if session.state != .working || prompt != nil { session.startedAt = Date() }
             if let prompt { session.title = prompt }
@@ -152,11 +196,11 @@ final class ClaudeActivityModel: ObservableObject {
             end(&session, as: .finished)
         case .failed:
             end(&session, as: .failed)
-        case .interrupted, .sessionEnded:
-            break
+        case .modelCalled, .interrupted, .sessionEnded:
+            break  // handled above
         }
 
-        if session.title.isEmpty { session.title = event.sessionTitle ?? "Claude task" }
+        if session.title.isEmpty { session.title = event.sessionTitle ?? "\(provider.title) task" }
 
         if let index = sessions.firstIndex(where: { $0.id == session.id }) {
             sessions[index] = session
@@ -165,19 +209,19 @@ final class ClaudeActivityModel: ObservableObject {
         }
     }
 
-    private func resumeWorking(_ session: inout ClaudeSession) {
+    private func resumeWorking(_ session: inout AssistantSession) {
         session.state = .working
         session.endedAt = nil
         session.waitingAgentID = nil
         if justEndedID == session.id { justEndedID = nil }
     }
 
-    private func countTasks(_ session: inout ClaudeSession) {
+    private func countTasks(_ session: inout AssistantSession) {
         session.tasksDone = session.completedTasks.count
         session.tasksTotal = session.createdTasks.union(session.completedTasks).count
     }
 
-    private func end(_ session: inout ClaudeSession, as state: ClaudeSession.State) {
+    private func end(_ session: inout AssistantSession, as state: AssistantSession.State) {
         session.state = state
         session.endedAt = Date()
         session.waitingAgentID = nil

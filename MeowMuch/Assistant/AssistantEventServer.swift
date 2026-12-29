@@ -1,21 +1,23 @@
 import Foundation
 
-/// Receives hook messages from Claude Code over a socket: a private file on this Mac
+/// Receives hook messages from an AI coding tool over a socket: a private file on this Mac
 /// that programs can talk through. Nothing is saved, and nothing goes over the network.
-final class ClaudeEventServer {
-    static let socketPath = URL.applicationSupportDirectory
-        .appending(path: "MeowMuch/claude.sock").path(percentEncoded: false)
+final class AssistantEventServer {
+    static func socketPath(for provider: AssistantProvider) -> String {
+        URL.applicationSupportDirectory
+            .appending(path: "MeowMuch/\(provider.socketName)").path(percentEncoded: false)
+    }
 
     private let path: String
-    private let onEvent: @MainActor (ClaudeEvent) -> Void
+    private let onEvent: @MainActor (AssistantEvent) -> Void
     /// One message at a time, so events stay in order.
-    private let queue = DispatchQueue(label: "MeowMuch.claude-events")
+    private let queue = DispatchQueue(label: "MeowMuch.assistant-events")
     private var source: DispatchSourceRead?
 
     /// Far bigger than any normal message. Stops a runaway one from filling memory.
     private static let maxMessageSize = 64 * 1024 * 1024
 
-    init(path: String = socketPath, onEvent: @escaping @MainActor (ClaudeEvent) -> Void) {
+    init(path: String, onEvent: @escaping @MainActor (AssistantEvent) -> Void) {
         self.path = path
         self.onEvent = onEvent
     }
@@ -67,7 +69,7 @@ final class ClaudeEventServer {
         source = nil
     }
 
-    private static func receive(from listener: Int32) -> ClaudeEvent? {
+    private static func receive(from listener: Int32) -> AssistantEvent? {
         let connection = accept(listener, nil, nil)
         guard connection >= 0 else { return nil }
         defer { close(connection) }
@@ -83,13 +85,13 @@ final class ClaudeEventServer {
             guard count > 0 else { break }
             message.append(contentsOf: buffer[0..<count])
             // Stop once the message is whole. Waiting for the sender to hang up can take
-            // the full timeout after a large message, and Claude would be waiting too.
+            // the full timeout after a large message, and the assistant would be waiting too.
             if endsLikeJSON(message),
                (try? JSONSerialization.jsonObject(with: message)) != nil {
                 break
             }
         }
-        return ClaudeEvent(json: message)
+        return AssistantEvent(json: message)
     }
 
     /// A cheap check, so the real one doesn't run on every piece of a long message.

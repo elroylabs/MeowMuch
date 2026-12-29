@@ -13,10 +13,10 @@ enum IslandPresentation: Equatable {
 }
 
 enum IslandTab: String, CaseIterable, Identifiable {
-    case music, stopwatch, calendar, todos, claude, files, clipboard, mirror
+    case music, stopwatch, calendar, todos, assistant, files, clipboard, mirror
 
     /// Which side of the notch each tab's button is on.
-    static let left: [IslandTab] = [.music, .stopwatch, .calendar, .todos, .claude]
+    static let left: [IslandTab] = [.music, .stopwatch, .calendar, .todos, .assistant]
     static let right: [IslandTab] = [.files, .clipboard, .mirror]
 
     var id: String { rawValue }
@@ -27,7 +27,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         case .stopwatch: "Stopwatch and timer"
         case .calendar: "Calendar"
         case .todos: "To-dos"
-        case .claude: "Claude"
+        case .assistant: "AI assistant"
         case .files: "Files and AirDrop"
         case .clipboard: "Clipboard"
         case .mirror: "Mirror"
@@ -40,7 +40,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         case .stopwatch: "stopwatch"
         case .calendar: "calendar"
         case .todos: "checklist"
-        case .claude: "sparkles"
+        case .assistant: "sparkles"
         case .files: "tray.full.fill"
         case .clipboard: "doc.on.clipboard"
         case .mirror: "web.camera"
@@ -51,7 +51,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         self = switch activity {
         case .music: .music
         case .stopwatch, .timer: .stopwatch
-        case .claude: .claude
+        case .assistant: .assistant
         case .calendar: .calendar
         }
     }
@@ -105,7 +105,7 @@ final class IslandViewModel: ObservableObject {
             let wings = appModel.showsPet ? 2 * IslandMetrics.petWingWidth : 0
             return CGSize(width: notch.width + wings, height: notch.height)
         case .compact(let activity):
-            let bar = appModel.claude.featured == nil ? 0 : IslandMetrics.claudeBarHeight
+            let bar = appModel.assistant.featured == nil ? 0 : IslandMetrics.assistantBarHeight
             return CGSize(
                 width: notch.width + 2 * IslandMetrics.wingWidth(for: activity),
                 height: notch.height + bar)
