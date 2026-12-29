@@ -35,14 +35,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1A0000000000000000000001 /* Island.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Island.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000001 /* MeowMuch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeowMuch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000000000000000000102 /* MediaRemoteAdapter.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MediaRemoteAdapter.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1A0000000000000000000002 /* Island */ = {
+		1A0000000000000000000002 /* MeowMuch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Island;
+			path = MeowMuch;
 			sourceTree = "<group>";
 		};
 		1A0000000000000000000106 /* MediaRemoteAdapter */ = {
@@ -67,7 +67,7 @@
 		1A0000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
-				1A0000000000000000000002 /* Island */,
+				1A0000000000000000000002 /* MeowMuch */,
 				1A0000000000000000000106 /* MediaRemoteAdapter */,
 				1A0000000000000000000005 /* Products */,
 			);
@@ -76,7 +76,7 @@
 		1A0000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1A0000000000000000000001 /* Island.app */,
+				1A0000000000000000000001 /* MeowMuch.app */,
 				1A0000000000000000000102 /* MediaRemoteAdapter.framework */,
 			);
 			name = Products;
@@ -85,9 +85,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1A0000000000000000000006 /* Island */ = {
+		1A0000000000000000000006 /* MeowMuch */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1A000000000000000000000A /* Build configuration list for PBXNativeTarget "Island" */;
+			buildConfigurationList = 1A000000000000000000000A /* Build configuration list for PBXNativeTarget "MeowMuch" */;
 			buildPhases = (
 				1A0000000000000000000007 /* Sources */,
 				1A0000000000000000000003 /* Frameworks */,
@@ -100,13 +100,13 @@
 				1A0000000000000000000107 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				1A0000000000000000000002 /* Island */,
+				1A0000000000000000000002 /* MeowMuch */,
 			);
-			name = Island;
+			name = MeowMuch;
 			packageProductDependencies = (
 			);
-			productName = Island;
-			productReference = 1A0000000000000000000001 /* Island.app */;
+			productName = MeowMuch;
+			productReference = 1A0000000000000000000001 /* MeowMuch.app */;
 			productType = "com.apple.product-type.application";
 		};
 		1A0000000000000000000104 /* MediaRemoteAdapter */ = {
@@ -148,7 +148,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 1A000000000000000000000B /* Build configuration list for PBXProject "Island" */;
+			buildConfigurationList = 1A000000000000000000000B /* Build configuration list for PBXProject "MeowMuch" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -162,7 +162,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				1A0000000000000000000006 /* Island */,
+				1A0000000000000000000006 /* MeowMuch */,
 				1A0000000000000000000104 /* MediaRemoteAdapter */,
 			);
 		};
@@ -310,7 +310,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Island.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MeowMuch.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -321,17 +321,17 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Island;
+				INFOPLIST_KEY_CFBundleDisplayName = MeowMuch;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Island shows your upcoming events and lets you join calls from the notch.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Island uses the camera as a mirror when you turn it on. Nothing is recorded.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "MeowMuch shows your upcoming events and lets you join calls from the notch.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "MeowMuch uses the camera as a mirror when you turn it on. Nothing is recorded.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.elroy.Island;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elroy.MeowMuch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -342,7 +342,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Island.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MeowMuch.entitlements;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -354,17 +354,17 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Island;
+				INFOPLIST_KEY_CFBundleDisplayName = MeowMuch;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Island shows your upcoming events and lets you join calls from the notch.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Island uses the camera as a mirror when you turn it on. Nothing is recorded.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "MeowMuch shows your upcoming events and lets you join calls from the notch.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "MeowMuch uses the camera as a mirror when you turn it on. Nothing is recorded.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.elroy.Island;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elroy.MeowMuch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -440,7 +440,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1A000000000000000000000A /* Build configuration list for PBXNativeTarget "Island" */ = {
+		1A000000000000000000000A /* Build configuration list for PBXNativeTarget "MeowMuch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1A000000000000000000000E /* Debug */,
@@ -449,7 +449,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		1A000000000000000000000B /* Build configuration list for PBXProject "Island" */ = {
+		1A000000000000000000000B /* Build configuration list for PBXProject "MeowMuch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1A000000000000000000000C /* Debug */,

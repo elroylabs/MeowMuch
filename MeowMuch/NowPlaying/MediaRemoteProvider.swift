@@ -57,7 +57,7 @@ final class MediaRemoteProvider: NowPlayingProvider {
             try process.run()
             stream = process
         } catch {
-            NSLog("Island: couldn't start the now-playing helper: \(error)")
+            NSLog("MeowMuch: couldn't start the now-playing helper: \(error)")
         }
     }
 
@@ -107,7 +107,7 @@ final class MediaRemoteProvider: NowPlayingProvider {
         do {
             try makeProcess(arguments)?.run()
         } catch {
-            NSLog("Island: couldn't control playback: \(error)")
+            NSLog("MeowMuch: couldn't control playback: \(error)")
         }
     }
 
@@ -117,7 +117,7 @@ final class MediaRemoteProvider: NowPlayingProvider {
         guard let framework,
               let script = Bundle(url: framework)?
                   .url(forResource: "mediaremote-adapter", withExtension: "pl") else {
-            NSLog("Island: the now-playing helper is missing from the app")
+            NSLog("MeowMuch: the now-playing helper is missing from the app")
             return nil
         }
         let process = Process()

@@ -22,8 +22,8 @@ struct MirrorView: View {
                     .accessibilityLabel("Camera preview")
             case .denied:
                 TabMessage(
-                    symbol: "lock.fill", title: "Island can't use the camera",
-                    detail: "Turn Island on in Privacy & Security › Camera.",
+                    symbol: "lock.fill", title: "MeowMuch can't use the camera",
+                    detail: "Turn MeowMuch on in Privacy & Security › Camera.",
                     buttonTitle: "Open System Settings") { SystemSettings.open("Privacy_Camera") }
             case .noCamera:
                 TabMessage(

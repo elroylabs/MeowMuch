@@ -22,7 +22,7 @@ final class SettingsWindow {
         self.window = window
         if !window.isVisible { center(window) }
 
-        // Island is never the active app by itself, so bring the window forward.
+        // MeowMuch is never the active app by itself, so bring the window forward.
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
@@ -31,7 +31,7 @@ final class SettingsWindow {
     private func makeWindow() -> NSWindow {
         let content = NSHostingController(rootView: SettingsView(appModel: appModel, hotkeys: hotkeys))
         let window = NSWindow(contentViewController: content)
-        window.title = "Island Settings"
+        window.title = "MeowMuch Settings"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
         // Open on the desktop you're using, not the one it was last on.

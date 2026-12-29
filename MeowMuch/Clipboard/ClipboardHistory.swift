@@ -14,12 +14,12 @@ struct ClipboardItem: Identifiable, Equatable {
 }
 
 /// Remembers the last things you copied. They're only kept in memory: nothing is
-/// written to disk, and quitting Island forgets them.
+/// written to disk, and quitting MeowMuch forgets them.
 @MainActor
 final class ClipboardHistory: ObservableObject {
     enum Access {
         case allowed
-        /// macOS would show an alert for every copy, so Island waits to be allowed for good.
+        /// macOS would show an alert for every copy, so MeowMuch waits to be allowed for good.
         case needsPermission
     }
 

@@ -1,22 +1,22 @@
 import Foundation
 
-/// Connects Claude Code to Island by adding "hooks" to Claude Code's settings file:
-/// small commands it runs at certain moments. Ours hand the event to Island and exit.
-/// If Island isn't running they do nothing.
+/// Connects Claude Code to MeowMuch by adding "hooks" to Claude Code's settings file:
+/// small commands it runs at certain moments. Ours hand the event to MeowMuch and exit.
+/// If MeowMuch isn't running they do nothing.
 struct ClaudeHooks {
     enum HookError: LocalizedError {
         case unreadableSettings
         var errorDescription: String? {
-            "Claude Code's settings file isn't valid JSON, so Island left it alone."
+            "Claude Code's settings file isn't valid JSON, so MeowMuch left it alone."
         }
     }
 
     var settingsURL = URL.homeDirectory.appending(path: ".claude/settings.json")
 
     /// Identifies our entries, so we never touch anyone else's.
-    private static let marker = "Island/claude.sock"
+    private static let marker = "MeowMuch/claude.sock"
     private static let command =
-        #"/usr/bin/nc -U -w 2 "$HOME/Library/Application Support/Island/claude.sock" >/dev/null 2>&1 || true"#
+        #"/usr/bin/nc -U -w 2 "$HOME/Library/Application Support/MeowMuch/claude.sock" >/dev/null 2>&1 || true"#
 
     /// The moments to hear about. Some are limited to matching tools or notifications.
     private static let events: [(name: String, matcher: String?)] = [
@@ -78,7 +78,7 @@ struct ClaudeHooks {
         let files = FileManager.default
         try files.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if files.fileExists(atPath: url.path) {
-            let backup = url.appendingPathExtension("island-backup")
+            let backup = url.appendingPathExtension("meowmuch-backup")
             try? files.removeItem(at: backup)
             try files.copyItem(at: url, to: backup)
         }

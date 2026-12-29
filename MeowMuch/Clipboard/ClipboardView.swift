@@ -8,12 +8,12 @@ struct ClipboardView: View {
         if !clipboard.isOn {
             TabMessage(
                 symbol: "doc.on.clipboard", title: "Clipboard history is off",
-                detail: "Island can remember your last \(ClipboardHistory.limit) copies until it quits. Passwords copied from most password managers are skipped.",
+                detail: "MeowMuch can remember your last \(ClipboardHistory.limit) copies until it quits. Passwords copied from most password managers are skipped.",
                 buttonTitle: "Turn on") { clipboard.isOn = true }
         } else if clipboard.access == .needsPermission {
             TabMessage(
                 symbol: "lock.fill", title: "macOS is blocking the clipboard",
-                detail: "In Privacy & Security, open the paste settings and set Island to Allow.",
+                detail: "In Privacy & Security, open the paste settings and set MeowMuch to Allow.",
                 buttonTitle: "Open System Settings") { SystemSettings.open("Privacy_Pasteboard") }
         } else if clipboard.items.isEmpty {
             TabMessage(

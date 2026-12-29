@@ -9,12 +9,12 @@ struct CalendarView: View {
         case .notAsked:
             TabMessage(
                 symbol: "calendar", title: "See what's next",
-                detail: "Island can show events from the Calendar app, with a button to join calls.",
+                detail: "MeowMuch can show events from the Calendar app, with a button to join calls.",
                 buttonTitle: "Allow calendar access", action: calendar.requestAccess)
         case .denied:
             TabMessage(
-                symbol: "lock.fill", title: "Island can't see your calendar",
-                detail: "Turn on full access in Privacy & Security › Calendars, then reopen Island.",
+                symbol: "lock.fill", title: "MeowMuch can't see your calendar",
+                detail: "Turn on full access in Privacy & Security › Calendars, then reopen MeowMuch.",
                 buttonTitle: "Open System Settings") { SystemSettings.open("Privacy_Calendars") }
         case .allowed where calendar.events.isEmpty:
             TabMessage(

@@ -97,7 +97,7 @@ struct ClaudeView: View {
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                 Text(ClaudeHooks().isInstalled
                      ? "Tasks you start in Claude Code will show up here."
-                     : "Turn on Claude Code progress in Island's settings.")
+                     : "Turn on Claude Code progress in MeowMuch's settings.")
                     .font(.system(size: 11, design: .rounded))
                     .opacity(0.7)
             }

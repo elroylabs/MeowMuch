@@ -1,7 +1,7 @@
 import AppKit
 
 /// A countdown timer. Like the stopwatch, it remembers *when* it ends instead of
-/// counting ticks, so it's right even after the Mac sleeps or Island restarts.
+/// counting ticks, so it's right even after the Mac sleeps or MeowMuch restarts.
 @MainActor
 final class Countdown: ObservableObject {
     enum State: Equatable {
@@ -20,7 +20,7 @@ final class Countdown: ObservableObject {
     private static let shortest: TimeInterval = 60
     private static let longest: TimeInterval = 24 * 3600
     private static let storageKey = "countdownState"
-    /// If it ran out longer ago than this while Island was closed, it's old news.
+    /// If it ran out longer ago than this while MeowMuch was closed, it's old news.
     private static let staleAfter: TimeInterval = 10 * 60
 
     private let clock = ContinuousClock()

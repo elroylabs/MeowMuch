@@ -6,7 +6,7 @@ final class NotchPanel: NSPanel {
     init(contentRect: NSRect) {
         super.init(
             contentRect: contentRect,
-            // .nonactivatingPanel: clicking it doesn't activate Island.
+            // .nonactivatingPanel: clicking it doesn't activate MeowMuch.
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false)

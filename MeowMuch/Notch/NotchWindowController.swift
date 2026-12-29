@@ -75,7 +75,7 @@ final class NotchWindowController {
             monitors.append(global)
         }
 
-        // Mouse events going to Island's own windows.
+        // Mouse events going to MeowMuch's own windows.
         if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
             MainActor.assumeIsolated { self?.updateMouse() }
             return event

@@ -9,7 +9,7 @@ final class MirrorCamera: ObservableObject {
     let session = AVCaptureSession()
 
     /// Starting a camera is slow, so it happens off the main thread, one step at a time.
-    private let queue = DispatchQueue(label: "Island.Mirror")
+    private let queue = DispatchQueue(label: "MeowMuch.Mirror")
     private var isWanted = false
 
     /// Only ever called by clicking the button.

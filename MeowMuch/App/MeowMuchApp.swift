@@ -2,15 +2,15 @@ import SwiftUI
 
 /// App entry point.
 ///
-/// Island has no Dock icon (`LSUIElement = YES` in the build settings). The only
+/// MeowMuch has no Dock icon (`LSUIElement = YES` in the build settings). The only
 /// visible UI is the island over the notch plus a small menu bar icon.
 @main
-struct IslandApp: App {
+struct MeowMuchApp: App {
     /// AppKit delegate that owns the notch windows (SwiftUI can't create NSPanels itself).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Island", systemImage: "rectangle.topthird.inset.filled") {
+        MenuBarExtra("MeowMuch", systemImage: "rectangle.topthird.inset.filled") {
             MenuBarContent(openSettings: appDelegate.settingsWindow.show)
         }
     }
@@ -26,7 +26,7 @@ private struct MenuBarContent: View {
 
         Divider()
 
-        Button("Quit Island") { NSApp.terminate(nil) }
+        Button("Quit MeowMuch") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

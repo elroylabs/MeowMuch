@@ -25,7 +25,7 @@ struct SettingsView: View {
                 LaunchAtLoginRow()
                 Toggle("Show on all displays", isOn: $showOnAllDisplays)
             }
-            Section("Island") {
+            Section("Notch") {
                 LabeledContent("Hover delay") {
                     HStack {
                         Slider(value: $hoverDelay, in: 0...0.6, step: 0.05)
@@ -146,8 +146,8 @@ private struct LaunchAtLoginRow: View {
 
     private var note: String? {
         if let error = launchAtLogin.errorMessage { return error }
-        if launchAtLogin.needsApproval { return "Allow Island in System Settings to finish." }
-        if !launchAtLogin.isInstalled { return "Install Island in Applications before turning this on." }
+        if launchAtLogin.needsApproval { return "Allow MeowMuch in System Settings to finish." }
+        if !launchAtLogin.isInstalled { return "Install MeowMuch in Applications before turning this on." }
         return nil
     }
 }

@@ -1,6 +1,6 @@
-# Island
+# MeowMuch
 
-A Dynamic Island for the MacBook notch. Hover over the notch to open it.
+A cat that lives in your MacBook's notch, and gets things done. Hover over the notch to open it.
 
 - **Music:** album art, controls and seeking for whatever is playing, including YouTube Music in a browser
 - **Stopwatch:** laps, and it keeps its time if the app restarts
@@ -21,9 +21,9 @@ Needs macOS 14 or later, an Apple Silicon Mac, and Xcode to build. On screens wi
 ./install.sh
 ```
 
-This builds Island, puts it in your Applications folder, and opens it. If you're running Island from Xcode, stop it there first. Run the script again after changing the code.
+This builds MeowMuch, puts it in your Applications folder, and opens it. If you're running MeowMuch from Xcode, stop it there first. Run the script again after changing the code.
 
-To work on it, open `Island.xcodeproj` and press ⌘R.
+To work on it, open `MeowMuch.xcodeproj` and press ⌘R.
 
 ## Using it
 
@@ -39,9 +39,9 @@ These shortcuts work in any app and can be changed in Settings:
 | ⌃⌥N | Next song |
 | ⌃⌥B | Previous song |
 
-The calendar, camera and clipboard need your permission, and Island asks the first time you use each one. Clipboard history stays in memory and is gone when Island quits, and nothing from the camera is recorded. The file tray only remembers where files are, so clearing it never deletes them.
+The calendar, camera and clipboard need your permission, and MeowMuch asks the first time you use each one. Clipboard history stays in memory and is gone when MeowMuch quits, and nothing from the camera is recorded. The file tray only remembers where files are, so clearing it never deletes them.
 
-To see Claude Code tasks, turn on **Show task progress** in Settings. It adds hooks to `~/.claude/settings.json` that send events to Island on this Mac only. Turning it off removes them.
+To see Claude Code tasks, turn on **Show task progress** in Settings. It adds hooks to `~/.claude/settings.json` that send events to MeowMuch on this Mac only. Turning it off removes them.
 
 ## Credits
 
@@ -49,4 +49,4 @@ Now-playing info comes from [mediaremote-adapter](https://github.com/ungive/medi
 
 ## License
 
-Island is under the [MIT License](LICENSE). The code in `Vendor/MediaRemoteAdapter` has its own [BSD 3-Clause license](Vendor/MediaRemoteAdapter/LICENSE.txt).
+MeowMuch is under the [MIT License](LICENSE). The code in `Vendor/MediaRemoteAdapter` has its own [BSD 3-Clause license](Vendor/MediaRemoteAdapter/LICENSE.txt).

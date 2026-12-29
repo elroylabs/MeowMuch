@@ -1,6 +1,6 @@
 import Foundation
 
-/// The few details Island needs from a Claude Code hook message. Everything else in the
+/// The few details MeowMuch needs from a Claude Code hook message. Everything else in the
 /// message, such as file contents and command output, is dropped straight away.
 struct ClaudeEvent: Equatable, Sendable {
     enum Kind: Equatable, Sendable {
@@ -31,7 +31,7 @@ struct ClaudeEvent: Equatable, Sendable {
 }
 
 extension ClaudeEvent {
-    /// Returns nil for anything Island doesn't use.
+    /// Returns nil for anything MeowMuch doesn't use.
     init?(json data: Data) {
         guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let sessionID = object["session_id"] as? String,

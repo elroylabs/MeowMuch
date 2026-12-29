@@ -4,12 +4,12 @@ import Foundation
 /// that programs can talk through. Nothing is saved, and nothing goes over the network.
 final class ClaudeEventServer {
     static let socketPath = URL.applicationSupportDirectory
-        .appending(path: "Island/claude.sock").path(percentEncoded: false)
+        .appending(path: "MeowMuch/claude.sock").path(percentEncoded: false)
 
     private let path: String
     private let onEvent: @MainActor (ClaudeEvent) -> Void
     /// One message at a time, so events stay in order.
-    private let queue = DispatchQueue(label: "Island.claude-events")
+    private let queue = DispatchQueue(label: "MeowMuch.claude-events")
     private var source: DispatchSourceRead?
 
     /// Far bigger than any normal message. Stops a runaway one from filling memory.

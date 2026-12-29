@@ -13,7 +13,7 @@ final class IslandHostingView<Content: View>: NSHostingView<Content> {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let trackingArea { removeTrackingArea(trackingArea) }
-        // .activeAlways: get events even though Island is never the active app.
+        // .activeAlways: get events even though MeowMuch is never the active app.
         let area = NSTrackingArea(
             rect: .zero,
             options: [.activeAlways, .mouseMoved, .mouseEnteredAndExited, .inVisibleRect],

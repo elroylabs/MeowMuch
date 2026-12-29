@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import ServiceManagement
 
-/// Adds Island to, or removes it from, the Mac's login items.
+/// Adds MeowMuch to, or removes it from, the Mac's login items.
 ///
 /// macOS keeps the setting, and it can also be changed in System Settings, so this
 /// always asks macOS for the current state instead of saving its own copy.
