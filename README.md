@@ -37,3 +37,7 @@ To see Claude Code tasks, turn on **Show task progress** in Settings. It adds ho
 ## Credits
 
 Now-playing info comes from [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) (BSD 3-Clause), included in `Vendor/MediaRemoteAdapter`. It relies on a private macOS framework, so a macOS update could break the Music tab.
+
+## License
+
+Island is under the [MIT License](LICENSE). The code in `Vendor/MediaRemoteAdapter` has its own [BSD 3-Clause license](Vendor/MediaRemoteAdapter/LICENSE.txt).
