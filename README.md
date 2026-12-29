@@ -31,6 +31,8 @@ To work on it, open `MeowMuch.xcodeproj` and press ⌘R.
 
 Swipe sideways with two fingers to switch tabs, or on the album art to skip songs. The gear opens Settings, where you can also change the color of the icons.
 
+The notch disappears while a browser video is full screen, even if you pause it, and comes back when you leave full screen. Timers still ring.
+
 These shortcuts work in any app and can be changed in Settings:
 
 | Shortcut | Action |

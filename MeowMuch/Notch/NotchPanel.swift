@@ -32,6 +32,12 @@ final class NotchPanel: NSPanel {
         ignoresMouseEvents = true
     }
 
+    /// Invisible while a video is full screen. The panel stays in place, because macOS can
+    /// lose it for good if it's ordered back in just as a full-screen Space closes.
+    var isHiddenForVideo = false {
+        didSet { alphaValue = isHiddenForVideo ? 0 : 1 }
+    }
+
     /// On only while there's something to type in.
     var allowsTyping = false {
         didSet { if !allowsTyping, isKeyWindow { giveBackKeyboard() } }

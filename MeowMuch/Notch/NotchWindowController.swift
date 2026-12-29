@@ -17,6 +17,7 @@ final class NotchWindowController {
     private var monitors: [Any] = []
     private var swipeTracker = SwipeTracker()
     private var observers: Set<AnyCancellable> = []
+    private var videoWatcher: FullScreenVideoWatcher?
 
     init(screen: NSScreen, appModel: AppModel) {
         let geometry = NotchGeometry(screen: screen)
@@ -54,9 +55,25 @@ final class NotchWindowController {
         NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification, object: panel)
             .sink { [model] _ in MainActor.assumeIsolated { model.setTyping(false) } }
             .store(in: &observers)
+
+        if let displayID = screen.displayID {
+            videoWatcher = FullScreenVideoWatcher(displayID: displayID) { [weak self] in self?.setHidden($0) }
+            videoWatcher?.start()
+        }
+    }
+
+    /// Takes the island off the screen completely, for a full-screen video.
+    func setHidden(_ isHidden: Bool) {
+        if isHidden {
+            model.close()
+            model.setHovering(false)
+            panel.ignoresMouseEvents = true
+        }
+        panel.isHiddenForVideo = isHidden
     }
 
     func close() {
+        videoWatcher?.stop()
         observers.removeAll()
         monitors.forEach(NSEvent.removeMonitor)
         monitors.removeAll()
@@ -106,6 +123,7 @@ final class NotchWindowController {
     /// Makes the panel clickable only while the pointer is over the island, and
     /// passes hover changes on to the view model.
     private func updateMouse() {
+        guard !panel.isHiddenForVideo else { return }
         // Don't collapse in the middle of a drag that started on the island, such as
         // moving the progress bar. The next move after letting go catches up.
         if !panel.ignoresMouseEvents, NSEvent.pressedMouseButtons & 1 != 0 { return }
