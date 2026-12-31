@@ -7,6 +7,8 @@ import SwiftUI
 struct NotchShape: Shape {
     var topRadius: CGFloat
     var bottomRadius: CGFloat
+    /// Leaves out the top edge, for drawing a line around the notch.
+    var isOutline = false
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(topRadius, bottomRadius) }
@@ -44,7 +46,7 @@ struct NotchShape: Shape {
             to: CGPoint(x: rect.maxX, y: rect.minY),
             control: CGPoint(x: rect.maxX - top, y: rect.minY))
 
-        path.closeSubpath()
+        if !isOutline { path.closeSubpath() }
         return path
     }
 }

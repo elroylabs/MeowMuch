@@ -47,12 +47,14 @@ enum IslandTab: String, CaseIterable, Identifiable {
         }
     }
 
-    init(_ activity: LiveActivity) {
-        self = switch activity {
-        case .music: .music
-        case .stopwatch, .timer, .clockAndMusic: .stopwatch
-        case .assistant: .assistant
-        case .calendar: .calendar
+    /// Nil if the activity has no tab of its own.
+    init?(_ activity: LiveActivity) {
+        switch activity {
+        case .music: self = .music
+        case .stopwatch, .timer, .clockAndMusic: self = .stopwatch
+        case .assistant: self = .assistant
+        case .calendar: self = .calendar
+        case .charger: return nil
         }
     }
 }
@@ -242,12 +244,12 @@ final class IslandViewModel: ObservableObject {
 
     private func setExpanded(_ expanded: Bool) {
         guard expanded != isExpanded else { return }
-        // Open on the tab for whatever is showing beside the notch.
-        if expanded, var activity = appModel.liveActivity {
+        // Open on the tab for whatever is going on.
+        if expanded, var activity = appModel.ongoingActivity {
             if activity == .clockAndMusic {
                 activity = appModel.latestStarted == .music ? .music : appModel.runningClock
             }
-            selectedTab = IslandTab(activity)
+            if let tab = IslandTab(activity) { selectedTab = tab }
             if activity == .timer { showsTimer = true }
             if activity == .stopwatch { showsTimer = false }
         }

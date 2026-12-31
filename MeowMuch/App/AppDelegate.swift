@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appModel.calendar.start()
         appModel.clipboard.start()
         appModel.updates.start()
+        appModel.battery.start()
 
         appModel.openSettings = { [weak self] in self?.settingsWindow.show() }
         hotkeys.onTrigger = { [appModel] action in
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appModel.countdown.save()
         appModel.nowPlaying.stop()
         appModel.assistant.stop()
+        appModel.battery.stop()
     }
 
     @objc nonisolated private func systemClockChanged() {

@@ -32,6 +32,7 @@ struct IslandRootView: View {
                 .clipShape(shape)
         }
         .frame(width: size.width, height: size.height)
+        .overlay { BatteryWarningOutline(battery: model.appModel.battery, shape: shape) }
         .contentShape(shape)
         .onTapGesture { model.handleClick() }
         // Files dropped anywhere on the island go in the tray, except on AirDrop.

@@ -3,7 +3,8 @@ import SwiftUI
 /// How the cat is holding itself at one moment.
 struct PetPose: Equatable {
     enum Stance { case curledUp, sitting, walking }
-    enum Eyes { case open, closed, smiling, worried }
+    enum Eyes { case open, closed, smiling, worried, shocked }
+    enum Spark { case left, right }
 
     var stance = Stance.sitting
     var eyes = Eyes.open
@@ -23,6 +24,8 @@ struct PetPose: Equatable {
     var facesLeft = false
     /// Where the cat is along the space it can roam, from 0 to 1.
     var position = 0.0
+    /// An electric shock: the fur stands on end, with a bolt on this side.
+    var spark: Spark?
 }
 
 /// Draws the cat on a 48 x 40 canvas, standing on the bottom edge.
@@ -30,6 +33,7 @@ struct PetDrawing {
     static let canvas = CGSize(width: 48, height: 40)
 
     private static let pink = Color(red: 0.98, green: 0.52, blue: 0.55)
+    private static let electric = Color(red: 1, green: 0.85, blue: 0.25)
     private static let ink = GraphicsContext.Shading.color(Color(red: 0.17, green: 0.10, blue: 0.08))
 
     let pose: PetPose
@@ -78,6 +82,7 @@ struct PetDrawing {
     }
 
     private func drawSitting(_ g: GraphicsContext) {
+        if let spark = pose.spark { drawBolt(g, side: spark == .left ? -1 : 1) }
         var g = g
         g.translateBy(x: 24, y: 40)
         g.rotate(by: .degrees(pose.lean))
@@ -86,6 +91,7 @@ struct PetDrawing {
         curve(g, from: (30, 35), via: (43, 37), to: (41 + 2.5 * pose.tail, 25), width: 4.2, tail)
         drawRaisedPaw(g, side: -1, amount: pose.leftPaw)
         drawRaisedPaw(g, side: 1, amount: pose.rightPaw)
+        if pose.spark != nil { spikes(g, around: CGRect(x: 14, y: 18, width: 20, height: 21), fur) }
         ellipse(g, 14, 18, 20, 21, fur)
         patches(
             g, on: Path(ellipseIn: CGRect(x: 14, y: 18, width: 20, height: 21)),
@@ -139,6 +145,7 @@ struct PetDrawing {
 
         if !coat.hasFoldedEars { drawEars(g, fur) }
         let face = CGRect(x: -12, y: -9, width: 24, height: 18)
+        if pose.spark != nil { spikes(g, around: face, fur) }
         g.fill(Path(ellipseIn: face), with: fur)
         patches(g, on: Path(ellipseIn: face), first: (-15, -13, 13, 13), second: (4, -13, 11, 9))
         if let points = coat.points {
@@ -167,6 +174,7 @@ struct PetDrawing {
         let nose = polygon([(-1.3, 1.6), (1.3, 1.6), (0, 3)])
         g.fill(nose, with: .color(Self.pink))
         g.stroke(nose, with: .color(Self.pink), style: StrokeStyle(lineWidth: 0.8, lineJoin: .round))
+        if pose.eyes == .shocked { ellipse(g, -1.5, 3.8, 3, 3.6, Self.ink) }
     }
 
     private func drawEars(_ g: GraphicsContext, _ fur: GraphicsContext.Shading) {
@@ -218,6 +226,11 @@ struct PetDrawing {
                 curve(g, from: (x - side * 2, y - 4.6), via: (x, y - 4.2), to: (x + side * 2.2, y - 2.9),
                       width: 1.2, .color(coat.eyeLines))
             }
+        case .shocked:
+            // Wide open, with tiny pupils.
+            ellipse(g, x - 3.2, y - 3.6, 6.4, 6.8, Self.ink)
+            ellipse(g, x - 2.7, y - 3.1, 5.4, 5.8, .color(.white))
+            ellipse(g, x - 0.9, y - 1.1, 1.8, 1.8, Self.ink)
         case .closed:
             curve(g, from: (x - 2.2, y), via: (x, y + 2.4), to: (x + 2.2, y), width: 1.3, .color(coat.eyeLines))
         case .smiling:
@@ -226,6 +239,21 @@ struct PetDrawing {
     }
 
     // MARK: - Shapes
+
+    /// Fur standing on end around an oval.
+    private func spikes(_ g: GraphicsContext, around oval: CGRect, _ shading: GraphicsContext.Shading) {
+        let count = 16
+        g.fill(polygon((0..<count * 2).map { index in
+            let angle = Double(index) / Double(count) * .pi
+            let reach = index.isMultiple(of: 2) ? 1.0 : 1.32
+            return (oval.midX + cos(angle) * oval.width / 2 * reach, oval.midY + sin(angle) * oval.height / 2 * reach)
+        }), with: shading)
+    }
+
+    private func drawBolt(_ g: GraphicsContext, side: Double) {
+        let points = [(1.5, -7.0), (-3.5, 1), (-0.5, 1), (-1.5, 7), (3.5, -1.5), (0.5, -1.5)]
+        g.fill(polygon(points.map { (24 + side * (20 + $0.0), 9 + $0.1) }), with: .color(Self.electric))
+    }
 
     private func stripes(_ g: GraphicsContext, at positions: [Double], top: Double) {
         guard let color = coat.stripes else { return }

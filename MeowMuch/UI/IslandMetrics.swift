@@ -15,7 +15,7 @@ enum IslandMetrics {
 
     static func wingWidth(for activity: LiveActivity) -> CGFloat {
         switch activity {
-        case .assistant, .calendar: namedWingWidth
+        case .assistant, .calendar, .charger: namedWingWidth
         case .clockAndMusic: sharedWingWidth
         case .music, .stopwatch, .timer: wingWidth
         }

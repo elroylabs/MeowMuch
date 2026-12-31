@@ -2,7 +2,7 @@ import Foundation
 
 /// What the cat is up to, and how it moves while doing it.
 enum PetMood: Equatable, CaseIterable {
-    case sleeping, sitting, running, dancing, pacing, waving, celebrating, sad, happy
+    case sleeping, sitting, running, dancing, pacing, waving, celebrating, sad, happy, zapped
 
     /// Seconds between redraws. Calm moods redraw less often, to save power.
     var frameDuration: TimeInterval {
@@ -10,7 +10,7 @@ enum PetMood: Equatable, CaseIterable {
         case .sleeping: 0.5
         case .sad: 0.25
         case .sitting: 0.1
-        case .running, .dancing, .pacing, .waving, .celebrating, .happy: 1 / 24
+        case .running, .dancing, .pacing, .waving, .celebrating, .happy, .zapped: 1 / 24
         }
     }
 
@@ -51,6 +51,11 @@ enum PetMood: Equatable, CaseIterable {
             return PetPose(eyes: .worried, tail: 0.4 * wave(4))
         case .happy:
             return PetPose(eyes: .smiling, lift: 1.5 * abs(wave(0.6)), tail: wave(0.6))
+        case .zapped:
+            // Trembling, while a spark jumps from side to side.
+            return PetPose(
+                eyes: .shocked, tail: wave(0.17), leftPaw: 0.5, rightPaw: 0.5, lean: 3 * wave(0.13),
+                spark: time.truncatingRemainder(dividingBy: 0.8) < 0.4 ? .left : .right)
         }
     }
 }
@@ -71,6 +76,7 @@ extension AppModel {
             }
         case .music: nowPlaying.info?.isPlaying == true ? .dancing : .sitting
         case .calendar: .waving
+        case .charger: .zapped
         case .timer:
             if countdown.state == .finished { .celebrating } else { countdown.isRunning ? .running : .sitting }
         case .stopwatch: stopwatch.isRunning ? .running : .sitting

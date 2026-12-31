@@ -4,6 +4,8 @@ import Foundation
 /// Something worth showing beside the notch while the island is collapsed.
 enum LiveActivity: Hashable {
     case stopwatch, timer, music, assistant, calendar
+    /// The charger was just plugged in or out.
+    case charger
     /// The stopwatch or timer on one side of the notch, and music on the other.
     case clockAndMusic
 }
@@ -21,6 +23,7 @@ final class AppModel: ObservableObject {
     let clipboard = ClipboardHistory()
     let mirror = MirrorCamera()
     let updates = UpdateChecker()
+    let battery: BatteryMonitor
 
     /// Opens the Settings window. Set by AppDelegate.
     var openSettings: () -> Void = {}
@@ -46,7 +49,9 @@ final class AppModel: ObservableObject {
 
     private var observers: Set<AnyCancellable> = []
 
-    init(nowPlayingProvider: NowPlayingProvider? = nil) {
+    init(nowPlayingProvider: NowPlayingProvider? = nil, battery: BatteryMonitor? = nil) {
+        let battery = battery ?? BatteryMonitor()
+        self.battery = battery
         nowPlaying = NowPlayingModel(provider: nowPlayingProvider ?? MediaRemoteProvider())
         showsPet = UserDefaults.standard.object(forKey: SettingsKey.showsPet) as? Bool ?? true
         catBreed = UserDefaults.standard.string(forKey: SettingsKey.catBreed)
@@ -58,6 +63,10 @@ final class AppModel: ObservableObject {
         stopwatch.objectWillChange
             .merge(with: countdown.objectWillChange, nowPlaying.objectWillChange, assistant.objectWillChange, calendar.objectWillChange)
             .merge(with: updates.objectWillChange)
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &observers)
+
+        battery.$showsChargerNotice.removeDuplicates().dropFirst()
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &observers)
 
@@ -76,12 +85,18 @@ final class AppModel: ObservableObject {
     /// The clock to show. A running timer beats the stopwatch.
     var runningClock: LiveActivity { countdown.isRunning ? .timer : .stopwatch }
 
-    /// What to show beside the notch. A running clock and music share it. A paused stopwatch stays visible (dimmed) but
+    /// What to show beside the notch. The charger interrupts for a few seconds, except when
+    /// a timer has run out.
+    var liveActivity: LiveActivity? {
+        battery.showsChargerNotice && countdown.state != .finished ? .charger : ongoingActivity
+    }
+
+    /// What's going on, leaving out the charger. A running clock and music share it. A paused stopwatch stays visible (dimmed) but
     /// gives way to music, so it can't hide the song you're listening to. The assistant takes over
     /// when it finishes or needs you; while it works, its bar sits below the others.
     /// An event about to start comes next.
     /// A timer that has run out beats everything.
-    var liveActivity: LiveActivity? {
+    var ongoingActivity: LiveActivity? {
         if countdown.state == .finished { return .timer }
         if assistant.urgent != nil { return .assistant }
         if calendar.startingSoon != nil { return .calendar }

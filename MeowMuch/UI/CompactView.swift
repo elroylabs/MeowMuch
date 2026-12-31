@@ -24,6 +24,8 @@ struct CompactView: View {
             if let event = appModel.calendar.startingSoon {
                 CalendarWings(notchSize: notchSize, event: event, pet: pet)
             }
+        case .charger:
+            ChargerWings(notchSize: notchSize, battery: appModel.battery, pet: pet)
         case .assistant:
             if let session = appModel.assistant.featured {
                 AssistantWings(notchSize: notchSize, session: session, pet: pet)
@@ -225,6 +227,39 @@ private struct CalendarWings: View {
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
         .foregroundStyle(.white)
+    }
+}
+
+/// Shown for a moment when the charger is plugged in or out.
+private struct ChargerWings: View {
+    let notchSize: CGSize
+    @ObservedObject var battery: BatteryMonitor
+    let pet: PetMood?
+
+    var body: some View {
+        let isPluggedIn = battery.reading?.isPluggedIn == true
+        Wings(notchSize: notchSize, wingWidth: IslandMetrics.namedWingWidth) {
+            HStack(spacing: 6) {
+                Image(systemName: isPluggedIn ? "bolt.fill" : "bolt.slash.fill")
+                Text(isPluggedIn ? "Plugged in" : "Unplugged")
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+            .padding(.leading, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } right: {
+            HStack(spacing: 0) {
+                if let pet { PetView(mood: pet) }
+                Spacer(minLength: 6)
+                if let level = battery.reading?.level {
+                    Text("\(level)%").monospacedDigit()
+                }
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, 14)
+        }
+        .font(.system(size: 12, weight: .semibold, design: .rounded))
+        .foregroundStyle(isPluggedIn ? .green : .yellow)
     }
 }
 

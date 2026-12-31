@@ -11,6 +11,8 @@ A cat that lives in your MacBook's notch, and gets things done. Hover over the n
 - **Clipboard:** your last 20 copies. Off until you turn it on
 - **Mirror:** a quick look at yourself before a call
 - **AI assistant:** a progress bar while Claude, Gemini or ChatGPT works on a task, and a notice when it finishes or needs you
+- **Charger:** plug in or unplug and the cat gets a little zap, while the notch shows the battery level
+- **Low battery warning:** the notch lights up with a red outline every 5 seconds until you plug in. Off until you turn it on in Settings, where a slider sets the battery level it starts at
 - **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when your assistant finishes. While a task runs it tells you how things are going, like "Meowch is cooking" and "Dinner is ready!". Click it in the open island to pet it, pick another in Settings (orange tabby, Siamese, calico, tuxedo, British Shorthair or Scottish Fold), or turn it off
 
 Needs macOS 14 or later and an Apple Silicon Mac. On screens without a notch it draws a small pill instead.
@@ -43,7 +45,7 @@ To work on it, open `MeowMuch.xcodeproj` and press ⌘R.
 
 Swipe sideways with two fingers to switch tabs, or on the album art to skip songs. The gear opens Settings, where you can also change the color of the icons.
 
-The notch disappears while a browser video is full screen, even if you pause it, and comes back when you leave full screen. Timers still ring.
+The notch disappears while a browser video is full screen, even if you pause it, and comes back when you leave full screen. Timers still ring, but you won't see the charger notice or low battery warning.
 
 These shortcuts work in any app and can be changed in Settings:
 

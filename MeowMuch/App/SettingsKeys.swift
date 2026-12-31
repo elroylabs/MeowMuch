@@ -7,6 +7,12 @@ enum SettingsKey {
     /// Show an island on every display, or only the built-in one.
     static let showOnAllDisplays = "showOnAllDisplays"
 
+    /// Whether to show a notice when the charger is plugged in or out.
+    static let chargerNotice = "chargerNotice"
+    /// Whether to flash the island's outline when the battery is low, and from which percentage.
+    static let batteryWarning = "batteryWarning"
+    static let batteryWarningLevel = "batteryWarningLevel"
+
     /// Whether the cat lives in the island.
     static let showsPet = "showsPet"
     /// Which `CatBreed` it is.

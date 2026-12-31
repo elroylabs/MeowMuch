@@ -12,6 +12,9 @@ struct SettingsView: View {
         // Tabs, so the window fits on a laptop screen.
         TabView {
             general.tabItem { Text("General") }
+            if appModel.battery.hasBattery {
+                BatteryTab(battery: appModel.battery).tabItem { Text("Battery") }
+            }
             shortcuts.tabItem { Text("Shortcuts") }
             AboutTab(updates: appModel.updates).tabItem { Text("About") }
         }
