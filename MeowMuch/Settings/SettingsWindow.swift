@@ -18,6 +18,7 @@ final class SettingsWindow {
     }
 
     func show() {
+        appModel.updates.markSeen()
         let window = window ?? makeWindow()
         self.window = window
         if !window.isVisible { center(window) }

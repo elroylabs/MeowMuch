@@ -21,6 +21,13 @@ enum SettingsKey {
     /// Which `AssistantProvider`'s tasks to show.
     static let assistantProvider = "assistantProvider"
 
+    /// Whether to ask GitHub about new versions once a day.
+    static let checksForUpdates = "checksForUpdates"
+    static let lastUpdateCheck = "lastUpdateCheck"
+    /// The newest version GitHub had, and the last one you were told about.
+    static let foundUpdate = "foundUpdate"
+    static let seenUpdate = "seenUpdate"
+
     static let defaults: [String: Any] = [
         hoverDelay: 0.15,
         showOnAllDisplays: false,

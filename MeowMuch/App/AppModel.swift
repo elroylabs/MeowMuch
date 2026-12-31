@@ -20,6 +20,7 @@ final class AppModel: ObservableObject {
     let tray = FileTray()
     let clipboard = ClipboardHistory()
     let mirror = MirrorCamera()
+    let updates = UpdateChecker()
 
     /// Opens the Settings window. Set by AppDelegate.
     var openSettings: () -> Void = {}
@@ -56,6 +57,7 @@ final class AppModel: ObservableObject {
         // Pass changes along, so the islands redraw and resize.
         stopwatch.objectWillChange
             .merge(with: countdown.objectWillChange, nowPlaying.objectWillChange, assistant.objectWillChange, calendar.objectWillChange)
+            .merge(with: updates.objectWillChange)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &observers)
 

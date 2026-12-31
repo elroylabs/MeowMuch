@@ -13,9 +13,21 @@ A cat that lives in your MacBook's notch, and gets things done. Hover over the n
 - **AI assistant:** a progress bar while Claude, Gemini or ChatGPT works on a task, and a notice when it finishes or needs you
 - **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when your assistant finishes. While a task runs it tells you how things are going, like "Meowch is cooking" and "Dinner is ready!". Click it in the open island to pet it, pick another in Settings (orange tabby, Siamese, calico, tuxedo, British Shorthair or Scottish Fold), or turn it off
 
-Needs macOS 14 or later, an Apple Silicon Mac, and Xcode to build. On screens without a notch it draws a small pill instead.
+Needs macOS 14 or later and an Apple Silicon Mac. On screens without a notch it draws a small pill instead.
 
 ## Install
+
+1. Download [MeowMuch.dmg](https://github.com/Turkeytowel/MeowMuch/releases/latest/download/MeowMuch.dmg), open it, and drag MeowMuch to Applications.
+2. Open MeowMuch. macOS will say it can't check the app, because it isn't registered with Apple. Click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to MeowMuch. You only need to do this once.
+
+### Updates
+
+Once a day MeowMuch asks GitHub whether there's a new version. If there is, a red dot appears on the gear, and Settings has a button that opens the download page. Drag the new version to Applications to replace the old one. macOS may ask about **Open Anyway**, the calendar and the camera again. That daily check is the only time MeowMuch goes online, and you can turn it off in Settings under **About**.
+
+### Build it yourself
+
+With Xcode installed:
 
 ```bash
 ./install.sh
@@ -59,6 +71,10 @@ The hooks send events to MeowMuch on this Mac only. Turning progress off, or swi
 
 - **Codex** ignores new hooks until you approve them: type `/hooks` in Codex.
 - **Antigravity** doesn't report when it's waiting for your permission, so MeowMuch can't show that.
+
+## Making a release
+
+Write what's new in `RELEASE_NOTES.md`, then run `./release.sh 1.1` with the new version number. It builds `dist/MeowMuch.dmg`. Commit and push, then run it again with `--publish` to put it on GitHub.
 
 ## Credits
 

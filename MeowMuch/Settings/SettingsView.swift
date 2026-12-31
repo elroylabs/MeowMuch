@@ -9,10 +9,11 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.showOnAllDisplays) private var showOnAllDisplays = false
 
     var body: some View {
-        // Two tabs, so the window fits on a laptop screen.
+        // Tabs, so the window fits on a laptop screen.
         TabView {
             general.tabItem { Text("General") }
             shortcuts.tabItem { Text("Shortcuts") }
+            AboutTab(updates: appModel.updates).tabItem { Text("About") }
         }
         .padding(.top, 10)
         .frame(width: 440)
@@ -21,6 +22,7 @@ struct SettingsView: View {
 
     private var general: some View {
         Form {
+            NewVersionSection(updates: appModel.updates)
             Section("General") {
                 LaunchAtLoginRow()
                 Toggle("Show on all displays", isOn: $showOnAllDisplays)
@@ -72,6 +74,56 @@ struct SettingsView: View {
 
     private func recorders(_ actions: [HotkeyAction]) -> some View {
         ForEach(actions) { ShortcutRecorder(action: $0, hotkeys: hotkeys) }
+    }
+}
+
+private struct NewVersionSection: View {
+    @ObservedObject var updates: UpdateChecker
+
+    var body: some View {
+        if let version = updates.newVersion {
+            Section {
+                LabeledContent("MeowMuch \(version) is available") {
+                    Button("Download…", action: updates.openDownloadPage)
+                }
+            }
+        }
+    }
+}
+
+private struct AboutTab: View {
+    @ObservedObject var updates: UpdateChecker
+
+    var body: some View {
+        Form {
+            NewVersionSection(updates: updates)
+            Section {
+                LabeledContent("Version", value: updates.currentVersion)
+                Link("MeowMuch on GitHub", destination: UpdateChecker.website)
+            }
+            Section {
+                Toggle(isOn: $updates.checksAutomatically) {
+                    Text("Check for updates automatically")
+                    Text("Asks GitHub once a day whether there's a new version.")
+                }
+                LabeledContent {
+                    Button("Check Now") { Task { await updates.check() } }
+                        .disabled(updates.status == .checking)
+                } label: {
+                    Text(message)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var message: String {
+        switch updates.status {
+        case .idle: "Check for updates"
+        case .checking: "Checking…"
+        case .upToDate: updates.newVersion == nil ? "You have the newest version" : "There's a new version"
+        case .failed: "Couldn't check. Try again later."
+        }
     }
 }
 

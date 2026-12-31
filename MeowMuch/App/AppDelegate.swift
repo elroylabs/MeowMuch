@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appModel.assistant.start()
         appModel.calendar.start()
         appModel.clipboard.start()
+        appModel.updates.start()
 
         appModel.openSettings = { [weak self] in self?.settingsWindow.show() }
         hotkeys.onTrigger = { [appModel] action in

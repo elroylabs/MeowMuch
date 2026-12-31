@@ -20,6 +20,12 @@ struct ExpandedView: View {
                 ForEach(IslandTab.right, content: tabButton)
                 if model.appModel.showsPet { PetButton(appModel: model.appModel) }
                 HeaderButton(symbol: "gearshape.fill", label: "Settings", color: iconColor, action: model.openSettings)
+                    .overlay(alignment: .topTrailing) {
+                        if model.appModel.updates.showsDot {
+                            Circle().fill(.red).frame(width: 6, height: 6).offset(x: -4, y: 1)
+                                .accessibilityLabel("Update available")
+                        }
+                    }
             }
             .padding(.horizontal, 22)
             .frame(height: notch.height)
