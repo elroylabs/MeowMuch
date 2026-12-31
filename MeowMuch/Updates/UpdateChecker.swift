@@ -6,8 +6,8 @@ import AppKit
 final class UpdateChecker: ObservableObject {
     enum Status: Equatable { case idle, checking, upToDate, failed }
 
-    static let website = URL(string: "https://github.com/Turkeytowel/MeowMuch")!
-    private static let latestRelease = URL(string: "https://api.github.com/repos/Turkeytowel/MeowMuch/releases/latest")!
+    static let website = URL(string: "https://github.com/elroylabs/MeowMuch")!
+    private static let latestRelease = URL(string: "https://api.github.com/repos/elroylabs/MeowMuch/releases/latest")!
 
     @Published private(set) var status = Status.idle
     /// The newest version, if it's newer than this one.

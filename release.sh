@@ -22,7 +22,7 @@ elif [[ -n "${2:-}" ]]; then
     exit 1
 fi
 
-repo="Turkeytowel/MeowMuch"
+repo="elroylabs/MeowMuch"
 build="$HOME/Library/Caches/MeowMuchBuild"
 
 # 0.1.0 is the music adapter's own version.

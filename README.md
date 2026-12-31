@@ -17,7 +17,7 @@ Needs macOS 14 or later and an Apple Silicon Mac. On screens without a notch it 
 
 ## Install
 
-1. Download [MeowMuch.dmg](https://github.com/Turkeytowel/MeowMuch/releases/latest/download/MeowMuch.dmg), open it, and drag MeowMuch to Applications.
+1. Download [MeowMuch.dmg](https://github.com/elroylabs/MeowMuch/releases/latest/download/MeowMuch.dmg), open it, and drag MeowMuch to Applications.
 2. Open MeowMuch. macOS will say it can't check the app, because it isn't registered with Apple. Click **Done**.
 3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to MeowMuch. You only need to do this once.
 
