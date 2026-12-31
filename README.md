@@ -11,7 +11,7 @@ A cat that lives in your MacBook's notch, and gets things done. Hover over the n
 - **Clipboard:** your last 20 copies. Off until you turn it on
 - **Mirror:** a quick look at yourself before a call
 - **AI assistant:** a progress bar while Claude, Gemini or ChatGPT works on a task, and a notice when it finishes or needs you
-- **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when your assistant finishes. While a task runs it tells you how things are going, like "Meowch is cooking" and "Dinner is ready!". Click it in the open island to pet it, or turn it off in Settings
+- **A cat:** it naps beside the notch, dances to music, runs with the stopwatch, and throws confetti when your assistant finishes. While a task runs it tells you how things are going, like "Meowch is cooking" and "Dinner is ready!". Click it in the open island to pet it, pick another in Settings (orange tabby, Siamese, calico, tuxedo, British Shorthair or Scottish Fold), or turn it off
 
 Needs macOS 14 or later, an Apple Silicon Mac, and Xcode to build. On screens without a notch it draws a small pill instead.
 

@@ -62,6 +62,7 @@ struct IslandRootView: View {
             confettiStart = nil
         }
         .preferredColorScheme(.dark)
+        .environment(\.catBreed, model.appModel.catBreed)
     }
 
     @ViewBuilder

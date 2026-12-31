@@ -12,6 +12,7 @@ struct PetView: View {
     private static let headroom: CGFloat = 4
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.catBreed) private var breed
 
     var body: some View {
         // Movement follows the clock, so a redraw in between doesn't restart it.
@@ -22,7 +23,7 @@ struct PetView: View {
                 var graphics = graphics
                 graphics.translateBy(x: roam * pose.position, y: Self.headroom)
                 graphics.scaleBy(x: Self.scale, y: Self.scale)
-                PetDrawing(pose: pose).draw(in: graphics)
+                PetDrawing(pose: pose, breed: breed).draw(in: graphics)
             }
         }
         .frame(

@@ -37,6 +37,7 @@ struct SettingsView: View {
                 }
                 IconColorRow(iconColor: $appModel.iconColor)
                 Toggle("Show the cat", isOn: $appModel.showsPet)
+                if appModel.showsPet { CatBreedRow(breed: $appModel.catBreed) }
                 ClipboardRow(clipboard: appModel.clipboard)
             }
             Section("AI assistant") {
@@ -90,6 +91,47 @@ private struct IconColorRow: View {
                     .labelsHidden()
             }
         }
+    }
+}
+
+/// A picture of each cat to click on.
+private struct CatBreedRow: View {
+    @Binding var breed: CatBreed
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LabeledContent("Cat", value: breed.title)
+            HStack(spacing: 8) {
+                ForEach(CatBreed.allCases) { option in
+                    Button { breed = option } label: { tile(option) }
+                        .buttonStyle(.plain)
+                        .help(option.title)
+                        .accessibilityLabel(option.title)
+                        .accessibilityAddTraits(option == breed ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    /// On black, as in the notch.
+    private func tile(_ option: CatBreed) -> some View {
+        Canvas { graphics, size in
+            let scale = 0.85
+            graphics.translateBy(
+                x: (size.width - PetDrawing.canvas.width * scale) / 2,
+                y: size.height - PetDrawing.canvas.height * scale - 4)
+            graphics.scaleBy(x: scale, y: scale)
+            PetDrawing(pose: PetPose(), breed: option).draw(in: graphics)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
+        .background(.black, in: RoundedRectangle(cornerRadius: 10))
+        .overlay {
+            if option == breed {
+                RoundedRectangle(cornerRadius: 10).strokeBorder(Color.accentColor, lineWidth: 2.5)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 

@@ -9,6 +9,8 @@ enum SettingsKey {
 
     /// Whether the cat lives in the island.
     static let showsPet = "showsPet"
+    /// Which `CatBreed` it is.
+    static let catBreed = "catBreed"
 
     /// Whether to remember what you copy. Off until you turn it on.
     static let clipboardHistory = "clipboardHistory"

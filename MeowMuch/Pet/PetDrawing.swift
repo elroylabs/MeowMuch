@@ -29,17 +29,24 @@ struct PetPose: Equatable {
 struct PetDrawing {
     static let canvas = CGSize(width: 48, height: 40)
 
-    private static let dark = Color(red: 0.76, green: 0.36, blue: 0.10)
-    private static let white = GraphicsContext.Shading.color(Color(red: 1, green: 0.96, blue: 0.90))
     private static let pink = Color(red: 0.98, green: 0.52, blue: 0.55)
     private static let ink = GraphicsContext.Shading.color(Color(red: 0.17, green: 0.10, blue: 0.08))
-    private static let fur = GraphicsContext.Shading.linearGradient(
-        Gradient(colors: [
-            Color(red: 1, green: 0.74, blue: 0.40), Color(red: 0.93, green: 0.50, blue: 0.18),
-        ]),
-        startPoint: .zero, endPoint: CGPoint(x: 0, y: 40))
 
     let pose: PetPose
+    private let coat: CatCoat
+    private let fur: GraphicsContext.Shading
+    private let light: GraphicsContext.Shading
+    private let paws: GraphicsContext.Shading
+    private let tail: GraphicsContext.Shading
+
+    init(pose: PetPose, breed: CatBreed = .orangeTabby) {
+        self.pose = pose
+        coat = breed.coat
+        fur = .linearGradient(coat.fur, startPoint: .zero, endPoint: CGPoint(x: 0, y: 40))
+        light = .color(coat.light)
+        paws = .color(coat.points ?? coat.light)
+        tail = (coat.points ?? coat.patches?.second).map { .color($0) } ?? fur
+    }
 
     func draw(in graphics: GraphicsContext) {
         var graphics = graphics
@@ -60,11 +67,13 @@ struct PetDrawing {
 
     private func drawCurledUp(_ g: GraphicsContext) {
         let rise = 2.2 * pose.breath
-        ellipse(g, 3, 14 - rise, 33, 24 + rise, Self.fur)
+        let body = CGRect(x: 3, y: 14 - rise, width: 33, height: 24 + rise)
+        g.fill(Path(ellipseIn: body), with: fur)
+        patches(g, on: Path(ellipseIn: body), first: (4, 12, 15, 15), second: (18, 11, 13, 12))
         stripes(g, at: [12, 18, 24], top: 16.6 - rise)
         // The tail wraps around the front.
-        curve(g, from: (6, 32), via: (12, 39), to: (24, 36.5), width: 4.6, Self.fur)
-        curve(g, from: (21, 36.9), via: (22, 36.9), to: (24, 36.5), width: 4.4, Self.white)
+        curve(g, from: (6, 32), via: (12, 39), to: (24, 36.5), width: 4.6, tail)
+        curve(g, from: (21, 36.9), via: (22, 36.9), to: (24, 36.5), width: 4.4, paws)
         drawHead(g, x: 35, y: 28 - rise * 0.3, scale: 0.9)
     }
 
@@ -74,13 +83,16 @@ struct PetDrawing {
         g.rotate(by: .degrees(pose.lean))
         g.translateBy(x: -24, y: -40)
 
-        curve(g, from: (30, 35), via: (43, 37), to: (41 + 2.5 * pose.tail, 25), width: 4.2, Self.fur)
+        curve(g, from: (30, 35), via: (43, 37), to: (41 + 2.5 * pose.tail, 25), width: 4.2, tail)
         drawRaisedPaw(g, side: -1, amount: pose.leftPaw)
         drawRaisedPaw(g, side: 1, amount: pose.rightPaw)
-        ellipse(g, 14, 18, 20, 21, Self.fur)
-        ellipse(g, 18.5, 22, 11, 14, Self.white)
-        ellipse(g, 14.5, 34.5, 8.5, 4.8, Self.white)
-        ellipse(g, 25, 34.5, 8.5, 4.8, Self.white)
+        ellipse(g, 14, 18, 20, 21, fur)
+        patches(
+            g, on: Path(ellipseIn: CGRect(x: 14, y: 18, width: 20, height: 21)),
+            first: (27, 22, 10, 12), second: (10, 24, 9, 10))
+        ellipse(g, 18.5, 22, 11, 14, light)
+        ellipse(g, 14.5, 34.5, 8.5, 4.8, paws)
+        ellipse(g, 25, 34.5, 8.5, 4.8, paws)
         // A worried cat hangs its head.
         drawHead(g, x: 24, y: pose.eyes == .worried ? 15.5 : 13, scale: 1)
     }
@@ -88,27 +100,27 @@ struct PetDrawing {
     private func drawRaisedPaw(_ g: GraphicsContext, side: Double, amount: Double) {
         guard amount > 0.05 else { return }
         let paw = (x: 24 + side * (11 + 6 * amount), y: 29 - 14 * amount)
-        curve(g, from: (24 + side * 7, 26), via: (24 + side * 16, 26), to: paw, width: 4.6, Self.fur)
-        ellipse(g, paw.x - 2.5, paw.y - 2.8, 5, 5, Self.white)
+        curve(g, from: (24 + side * 7, 26), via: (24 + side * 16, 26), to: paw, width: 4.6, fur)
+        ellipse(g, paw.x - 2.5, paw.y - 2.8, 5, 5, paws)
     }
 
     private func drawWalking(_ g: GraphicsContext) {
         let bob = 0.6 * abs(sin(pose.stride))
-        curve(g, from: (9, 20), via: (1, 17), to: (4 + 2 * pose.tail, 6), width: 3.8, Self.fur)
+        curve(g, from: (9, 20), via: (1, 17), to: (4 + 2 * pose.tail, 6), width: 3.8, tail)
 
         // Opposite legs move together.
         for (hip, phase) in [(12.0, 0.0), (17, .pi), (27, .pi), (32, 0)] {
             let swing = pose.stride + phase
             let foot = (x: hip + 4 * sin(swing), y: 37 - 2.5 * max(0, cos(swing)))
-            curve(g, from: (hip, 27), via: (hip + sin(swing), 32), to: foot, width: 4.4, Self.fur)
-            ellipse(g, foot.x - 2.2, foot.y - 2.2, 4.4, 4.4, Self.white)
+            curve(g, from: (hip, 27), via: (hip + sin(swing), 32), to: foot, width: 4.4, fur)
+            ellipse(g, foot.x - 2.2, foot.y - 2.2, 4.4, 4.4, paws)
         }
 
         var body = g
         body.translateBy(x: 0, y: -bob)
-        body.fill(
-            Path(roundedRect: CGRect(x: 7, y: 15.5, width: 29, height: 14.5), cornerRadius: 7),
-            with: Self.fur)
+        let torso = Path(roundedRect: CGRect(x: 7, y: 15.5, width: 29, height: 14.5), cornerRadius: 7)
+        body.fill(torso, with: fur)
+        patches(body, on: torso, first: (5, 13, 12, 11), second: (17, 13, 10, 9))
         stripes(body, at: [12.5, 17.5, 22.5], top: 16.4)
         drawHead(body, x: 35.5, y: 14.5, scale: 0.88)
     }
@@ -122,24 +134,56 @@ struct PetDrawing {
         g.scaleBy(x: scale, y: scale)
         // The fur's shading runs down the whole cat, so line it up again.
         let fur = GraphicsContext.Shading.linearGradient(
-            Gradient(colors: [
-                Color(red: 1, green: 0.76, blue: 0.42), Color(red: 0.96, green: 0.60, blue: 0.27),
-            ]),
+            coat.fur,
             startPoint: CGPoint(x: 0, y: -12), endPoint: CGPoint(x: 0, y: 9))
 
-        for side in [-1.0, 1] { drawEar(g, side: side, fur) }
-        ellipse(g, -12, -9, 24, 18, fur)
-        for (offset, end) in [(-3.0, -5.4), (0, -4.4), (3, -5.4)] {
-            curve(g, from: (offset, -7.8), via: (offset, -6.5), to: (offset * 0.8, end),
-                  width: 1.4, .color(Self.dark))
+        if !coat.hasFoldedEars { drawEars(g, fur) }
+        let face = CGRect(x: -12, y: -9, width: 24, height: 18)
+        g.fill(Path(ellipseIn: face), with: fur)
+        patches(g, on: Path(ellipseIn: face), first: (-15, -13, 13, 13), second: (4, -13, 11, 9))
+        if let points = coat.points {
+            // Darkest in the middle of the face, fading into the fur.
+            g.fill(
+                Path(ellipseIn: CGRect(x: -9, y: -6, width: 18, height: 14.5)),
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: points, location: 0.7), .init(color: points.opacity(0), location: 1),
+                    ]),
+                    center: CGPoint(x: 0, y: 1.2), startRadius: 0, endRadius: 9))
         }
-        ellipse(g, -5, 1, 5.6, 5, Self.white)
-        ellipse(g, -0.6, 1, 5.6, 5, Self.white)
+        if let stripes = coat.stripes {
+            for (offset, end) in [(-3.0, -5.4), (0, -4.4), (3, -5.4)] {
+                curve(g, from: (offset, -7.8), via: (offset, -6.5), to: (offset * 0.8, end),
+                      width: 1.4, .color(stripes))
+            }
+        }
+        // Folded ears lie on top of the head.
+        if coat.hasFoldedEars { drawEars(g, fur) }
+        let muzzle = coat.points.map { GraphicsContext.Shading.color($0) } ?? light
+        ellipse(g, -5, 1, 5.6, 5, muzzle)
+        ellipse(g, -0.6, 1, 5.6, 5, muzzle)
         for side in [-1.0, 1] { drawEye(g, side: side) }
 
         let nose = polygon([(-1.3, 1.6), (1.3, 1.6), (0, 3)])
         g.fill(nose, with: .color(Self.pink))
         g.stroke(nose, with: .color(Self.pink), style: StrokeStyle(lineWidth: 0.8, lineJoin: .round))
+    }
+
+    private func drawEars(_ g: GraphicsContext, _ fur: GraphicsContext.Shading) {
+        for side in [-1.0, 1] {
+            let marking = coat.points ?? (side < 0 ? coat.patches?.first : coat.patches?.second)
+            let shading = marking.map { GraphicsContext.Shading.color($0) } ?? fur
+            if coat.hasFoldedEars { drawFoldedEar(g, side: side) } else { drawEar(g, side: side, shading) }
+        }
+    }
+
+    /// The tip hangs forward over the head, so only the back of the ear shows.
+    private func drawFoldedEar(_ g: GraphicsContext, side: Double) {
+        let drop = pose.eyes == .worried ? 1.5 : 0
+        let ear = polygon([(side * 3.6, -8.6), (side * 9.6, -6.2 + drop), (side * 9.4, -3.6 + drop)])
+        let shading = GraphicsContext.Shading.color(coat.stripes ?? coat.light)
+        g.fill(ear, with: shading)
+        g.stroke(ear, with: shading, style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
     }
 
     private func drawEar(_ g: GraphicsContext, side: Double, _ fur: GraphicsContext.Shading) {
@@ -162,27 +206,45 @@ struct PetDrawing {
         let x = side * 5.4, y = -0.6
         switch pose.eyes {
         case .open, .worried:
-            ellipse(g, x - 1.6, y - 2.1, 3.2, 4.2, Self.ink)
+            if let color = coat.eyes {
+                ellipse(g, x - 2.2, y - 2.3, 4.4, 4.6, .color(color))
+                ellipse(g, x - 1.2, y - 1.8, 2.4, 3.6, Self.ink)
+            } else {
+                ellipse(g, x - 1.6, y - 2.1, 3.2, 4.2, Self.ink)
+            }
             ellipse(g, x - 0.3, y - 1.5, 1.3, 1.3, .color(.white))
             if pose.eyes == .worried {
                 // Eyebrows, higher in the middle.
                 curve(g, from: (x - side * 2, y - 4.6), via: (x, y - 4.2), to: (x + side * 2.2, y - 2.9),
-                      width: 1.2, Self.ink)
+                      width: 1.2, .color(coat.eyeLines))
             }
         case .closed:
-            curve(g, from: (x - 2.2, y), via: (x, y + 2.4), to: (x + 2.2, y), width: 1.3, Self.ink)
+            curve(g, from: (x - 2.2, y), via: (x, y + 2.4), to: (x + 2.2, y), width: 1.3, .color(coat.eyeLines))
         case .smiling:
-            curve(g, from: (x - 2.2, y + 1), via: (x, y - 2.4), to: (x + 2.2, y + 1), width: 1.3, Self.ink)
+            curve(g, from: (x - 2.2, y + 1), via: (x, y - 2.4), to: (x + 2.2, y + 1), width: 1.3, .color(coat.eyeLines))
         }
     }
 
     // MARK: - Shapes
 
     private func stripes(_ g: GraphicsContext, at positions: [Double], top: Double) {
+        guard let color = coat.stripes else { return }
         for x in positions {
             curve(g, from: (x, top), via: (x + 0.8, top + 2.7), to: (x, top + 5.4),
-                  width: 1.8, .color(Self.dark))
+                  width: 1.8, .color(color))
         }
+    }
+
+    /// Two big spots, kept inside the shape they're on.
+    private func patches(
+        _ g: GraphicsContext, on shape: Path, first: (Double, Double, Double, Double),
+        second: (Double, Double, Double, Double)
+    ) {
+        guard let patches = coat.patches else { return }
+        var g = g
+        g.clip(to: shape)
+        ellipse(g, first.0, first.1, first.2, first.3, .color(patches.first))
+        ellipse(g, second.0, second.1, second.2, second.3, .color(patches.second))
     }
 
     private func ellipse(

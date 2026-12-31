@@ -29,6 +29,11 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(showsPet, forKey: SettingsKey.showsPet) }
     }
 
+    /// Which cat it is.
+    @Published var catBreed: CatBreed {
+        didSet { UserDefaults.standard.set(catBreed.rawValue, forKey: SettingsKey.catBreed) }
+    }
+
     /// The color of the open island's icons.
     @Published var iconColor: IconColor {
         didSet { UserDefaults.standard.set(iconColor.hex, forKey: SettingsKey.iconColor) }
@@ -43,6 +48,8 @@ final class AppModel: ObservableObject {
     init(nowPlayingProvider: NowPlayingProvider? = nil) {
         nowPlaying = NowPlayingModel(provider: nowPlayingProvider ?? MediaRemoteProvider())
         showsPet = UserDefaults.standard.object(forKey: SettingsKey.showsPet) as? Bool ?? true
+        catBreed = UserDefaults.standard.string(forKey: SettingsKey.catBreed)
+            .flatMap(CatBreed.init) ?? .orangeTabby
         iconColor = UserDefaults.standard.string(forKey: SettingsKey.iconColor)
             .flatMap(IconColor.init(hex:)) ?? .white
 
